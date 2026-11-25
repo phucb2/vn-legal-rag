@@ -1,0 +1,70 @@
+% =====================================================================
+%  Preamble additions required by section2.tex
+%  Usage: in main.tex, put  \input{section2_preamble}  BEFORE \begin{document}
+%  (Remove any line below that your main.tex already loads.)
+% =====================================================================
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{xltabular}      % tabularx that can break across pages
+\setlength{\LTcapwidth}{\linewidth}   % full-width captions for long tables
+\usepackage{booktabs}
+\usepackage{colortbl}       % \cellcolor in table headers
+\usepackage{xcolor}
+\usepackage{pifont}         % \ding{72} = filled star, \ding{73} = empty star
+\usepackage{textcomp}       % \textdegree
+\usepackage{amssymb}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,shapes.symbols,positioning,arrows.meta,calc,fit,backgrounds}
+
+% ---------- colours ----------
+\definecolor{hdrgray}{HTML}{E7ECF3}
+\definecolor{tierfill}{HTML}{FEF7DF}
+\definecolor{tierline}{HTML}{C9A227}
+\definecolor{boxfill}{HTML}{E8EEF8}
+\definecolor{boxline}{HTML}{5B7DB1}
+\definecolor{commfill}{HTML}{E2F2E6}
+\definecolor{commline}{HTML}{3B8A50}
+\definecolor{titlecol}{HTML}{1F3B5C}
+\definecolor{arrowcol}{HTML}{374151}
+
+% ---------- star ratings ----------
+\newcommand{\st}{\ding{72}}                      % one filled star, e.g. 5\st
+\newcommand{\stars}[1]{%                         % \stars{3} -> 3 filled + 2 empty
+  {\scriptsize\foreach \i in {1,...,5}{\ifnum\i>#1\relax\ding{73}\else\ding{72}\fi}}}
+
+% ---------- bullet items inside table cells ----------
+\newcommand{\bitem}[1]{\par\hangindent=1em\hangafter=1\noindent
+  \makebox[1em][l]{\textbullet}#1\strut}
+
+% ---------- UML conceptual diagrams ----------
+\newcommand{\stl}[1]{\(\langle\)#1\(\rangle\)}
+\tikzset{
+  umlcomp/.style={draw=boxline, fill=boxfill, thick, align=center,
+                  font=\sffamily\scriptsize, inner sep=3pt,
+                  minimum width=2.15cm, minimum height=0.95cm},
+  umlconn/.style={draw=commline, fill=commfill, thick, align=center,
+                  font=\sffamily\scriptsize, inner sep=3pt,
+                  minimum width=2.35cm, minimum height=0.95cm},
+  umlstore/.style={cylinder, shape border rotate=90, aspect=0.22,
+                   draw=boxline, fill=boxfill, thick, align=center,
+                   font=\sffamily\scriptsize, inner sep=1pt,
+                   minimum width=1.7cm, minimum height=1.15cm},
+  umlarr/.style={-{Stealth[length=2mm]}, draw=arrowcol, thick},
+  umllbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1.5pt}
+}
+
+% ---------- one analysis table (7 rows) per architecture style ----------
+% \styletable{Name}{Description}{Advantages}{Disadvantages}{Trade-off}{Evaluation}{Recommendation}
+\newcommand{\styletable}[7]{%
+  {\small
+  \renewcommand{\arraystretch}{1.25}%
+  \begin{xltabular}{\linewidth}{|>{\bfseries\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}X|}
+    \hline
+    \cellcolor{hdrgray}Architecture style & \cellcolor{hdrgray}\textbf{#1}\\ \hline
+    Description & #2\\ \hline
+    Advantages & #3\\ \hline
+    Disadvantages & #4\\ \hline
+    Trade-off & #5\\ \hline
+    Evaluation against Responsiveness / Reliability / Scalability & #6\\ \hline
+    Recommendation & #7\\ \hline
+  \end{xltabular}}}

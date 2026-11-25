@@ -1,0 +1,63 @@
+\documentclass[twoside]{hcmut-report}
+
+% Encodings
+\usepackage{gensymb,textcomp}
+\usepackage{xcolor}
+
+% Lists
+\usepackage{enumitem}
+
+% Tables, figures, and landscape
+\usepackage{array,tabularx,longtable,pdflscape,pifont}
+\usepackage{caption,float,placeins}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\sfull}{\ding{72}}
+\newcommand{\sempty}{\ding{73}}
+
+% Ragged table cells
+\makeatletter
+\newcommand{\colragged}{%
+  \let\\\@centercr
+  \rightskip=0pt plus 1fil
+  \leftskip=0pt
+  \parindent=0pt
+  \parfillskip=0pt
+  \hyphenpenalty=50
+  \exhyphenpenalty=50
+  \pretolerance=100
+  \tolerance=400
+  \emergencystretch=2em
+  \relax}
+\makeatother
+
+% References
+\usepackage[nameinlink]{cleveref}
+
+% Document Metadata
+\coursename{Large Language Models}
+\reporttype{Assignment Report}
+\title{Retrieval Augmented Generation Assignment \\ Building a Simple Law Chatbot}
+\advisor{& Quang Thanh Tho &}
+\stuname{%
+  & Bui Ba Phuc - 2570799 & \\
+}
+
+\setcounter{secnumdepth}{4}
+\setcounter{tocdepth}{4}
+
+\input{section2_preamble}
+
+\begin{document}
+\sloppy
+\coverpage
+
+\tableofcontents
+\newpage
+
+\include{Content/Introduction}
+\include{Content/DataExploration}
+\include{Content/BaselineAnalysis}
+\include{Content/Improvements}
+\include{Content/References}
+
+\end{document}

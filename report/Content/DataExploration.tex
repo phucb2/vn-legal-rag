@@ -1,0 +1,42 @@
+\section{Data Exploration and Understanding}
+
+\subsection{Legal Document Corpus}
+Exploratory analysis audited all files in the provided Vietnamese legal corpus:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Volume and Integrity}: The corpus contains 16,439 text documents with zero read errors or empty files, totaling approximately 329.1 million characters.
+  \item \textbf{Document Length}: 16,359 documents (99.5\%) exceed the baseline 2,000-character chunk size, confirming the necessity of text segmentation. Indexing the full corpus with 2,000-character chunks and 50-character overlap produced 176,504 indexed passages.
+  \item \textbf{Structural Characteristics}: Documents follow standard Vietnamese statutory structure (\textit{Chương}, \textit{Điều}, \textit{Khoản}, issuing authority headers, and document reference codes). Fixed-length character splitting can sever rules mid-article, motivating structure-aware chunking in later experiments.
+\end{itemize}
+
+\Cref{fig:eda_corpus_lengths} and \Cref{fig:eda_doc_types} illustrate the document length distribution and the issuing-authority composition across the corpus.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{graphics/eda_corpus_lengths.png}
+\caption{Corpus document length distribution and baseline 2,000-character chunking impact.}
+\label{fig:eda_corpus_lengths}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{graphics/eda_doc_types.png}
+\caption{Distribution of legal document types and statutory structure markers in the corpus.}
+\label{fig:eda_doc_types}
+\end{figure}
+
+\subsection{RES Q\&A Dataset and Evaluation Subset}
+The RES evaluation dataset contains 2,745 unique Q\&A pairs with complete question, answer, and legal document reference fields:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Question and Answer Complexity}: 72.2\% of questions are compound or multi-part queries, while 92.2\% of reference answers cite specific articles (\textit{Điều}) and 57.0\% cite clauses (\textit{Khoản}).
+  \item \textbf{Corpus Coverage Gap}: Across all 2,745 pairs, 315 unique legal document codes are cited, yet only 8 of those 315 codes (2.5\%) match document identifiers in the corpus (covering 51 of 2,745 pairs, or 1.9\%). This coverage gap makes faithful abstention and precise retrieval critical.
+  \item \textbf{Locked Stratified Subset}: Taking the first 100 rows sequentially yields only 21 unique legal document references, introducing strong topic bias. Instead, we locked a stratified random sample of 100 Q\&A pairs spanning 55 unique legal document references as our reproducible benchmark.
+\end{itemize}
+
+\Cref{fig:eda_qa_diversity} highlights the question intent diversity and topic distribution across the RES dataset.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{graphics/eda_qa_diversity.png}
+\caption{Question intent categories and diversity across the RES Q\&A dataset.}
+\label{fig:eda_qa_diversity}
+\end{figure}

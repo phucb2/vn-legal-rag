@@ -1,0 +1,30 @@
+\section{Baseline Execution and Qualitative Error Analysis}
+
+\subsection{Full-Corpus Baseline Results}
+We indexed all 16,439 legal documents (176,504 passages) and evaluated the baseline RAG pipeline—dense retrieval (top-5 passages) paired with \texttt{Qwen1.5-1.8B} using greedy decoding and the baseline prompt—on all 100 questions of the locked evaluation subset. \Cref{tab:exp001_metrics} reports the baseline scores.
+
+\begin{table}[H]
+\centering
+\caption{Baseline Evaluation Metrics on the Locked Subset ($n = 100$)}
+\label{tab:exp001_metrics}
+\begin{tabularx}{\textwidth}{l r r r r r}
+\toprule
+\textbf{Metric} & \textbf{Mean} & \textbf{Std} & \textbf{Median} & \textbf{Min} & \textbf{Max} \\
+\midrule
+Cosine Similarity  & 0.5894 & 0.1568 & 0.6124 & 0.1584 & 0.8578 \\
+Jaccard Similarity & 0.1643 & 0.0693 & 0.1584 & 0.0000 & 0.3438 \\
+Token Overlap      & 0.2103 & 0.1348 & 0.1875 & 0.0000 & 0.6699 \\
+BLEU Score         & 0.1404 & 0.1122 & 0.1343 & 0.0000 & 0.4438 \\
+ROUGE-L            & 0.1713 & 0.0832 & 0.1583 & 0.0000 & 0.4667 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Qualitative Error Analysis}
+Manual inspection of the 100 baseline predictions (mean length 732 characters vs. 1,493 characters for reference answers) identified four primary failure modes:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Degenerate Repetition Loops (77/100)}: Without repetition penalties, the base completion model frequently enters repetitive n-gram loops. Even the highest-scoring lexical examples achieved inflated ROUGE-L scores primarily by echoing the input question repeatedly.
+  \item \textbf{Prompt Leakage and Language Drift (47/100)}: Because \texttt{Qwen1.5-1.8B} is a base completion model rather than instruction-tuned, nearly half of the outputs leak prompt delimiters, hallucinate chat-role markers, or drift into other languages such as Chinese or Finnish.
+  \item \textbf{Off-Topic Retrieval and Corpus Coverage}: Only 5 of the 100 benchmark questions have matching document codes in the corpus, and dense top-5 retrieval surfaced the target document for only 2 of those 5. When off-topic passages are retrieved (e.g., labor or social-allowance decisions for banking queries), the model either copies irrelevant text or fabricates plausible-looking numerical schedules.
+  \item \textbf{Insufficient Abstention (6/100)}: Only 6\% of responses state that the provided context lacks sufficient information, despite over 95\% of queries missing the exact target statute.
+\end{enumerate}

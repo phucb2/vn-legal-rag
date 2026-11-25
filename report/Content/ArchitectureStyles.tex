@@ -1,0 +1,61 @@
+\section{Architectural Styles Analysis}
+\label{sec:architecture_styles}
+
+This section evaluates primary architectural styles suitable for the domain. Each style is presented with its conceptual topology and evaluated against driving characteristics using a structured 7-dimension analysis table.
+
+\subsection{Layered Architecture Style}
+
+\subsubsection{Conceptual Topology}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm and 1.5cm]
+  \node[umlcomp] (ui) {Presentation Tier};
+  \node[umlcomp, below=of ui] (biz) {Business Logic Tier};
+  \node[umlstore, below=of biz] (db) {Database Tier};
+
+  \draw[umlarr] (ui) -- (biz);
+  \draw[umlarr] (biz) -- (db);
+\end{tikzpicture}
+\caption{Conceptual topology of the Layered Architecture style.}
+\label{fig:style_layered}
+\end{figure}
+
+\subsubsection{Evaluation and Trade-Off Analysis}
+\styletable{Layered Architecture}
+{Components organized in horizontal layers; requests flow strictly downwards.}
+{\bitem{Simple conceptual model and team mental alignment}
+ \bitem{Straightforward transactional boundaries}}
+{\bitem{Single point of failure and monolithic deployment blast radius}
+ \bitem{Poor fit for intermittent or disconnected edge nodes}}
+{Simplicity vs. Resilience and Granular Scalability.}
+{\stars{2} Low fit for distributed, partition-prone edge domains.}
+{Not recommended for core real-time processing; suitable for administrative portals.}
+
+\subsection{Event-Driven Architecture Style}
+
+\subsubsection{Conceptual Topology}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.8cm and 1.2cm]
+  \node[umlcomp] (producer) {Event Producer};
+  \node[umlconn, right=of producer] (broker) {Message Broker / Event Log};
+  \node[umlcomp, right=of broker] (consumer) {Event Consumer};
+
+  \draw[umlarr] (producer) -- (broker);
+  \draw[umlarr] (broker) -- (consumer);
+\end{tikzpicture}
+\caption{Conceptual topology of the Event-Driven Architecture style.}
+\label{fig:style_eda}
+\end{figure}
+
+\subsubsection{Evaluation and Trade-Off Analysis}
+\styletable{Event-Driven Architecture (EDA)}
+{Decoupled producers emit domain events into an asynchronous broker; consumers react independently.}
+{\bitem{High elasticity and shock absorption during traffic bursts}
+ \bitem{Store-and-forward capability isolates edge from cloud outages}}
+{\bitem{Eventual consistency challenges}
+ \bitem{Higher operational overhead for message tracing and schema governance}}
+{Decoupling and Resilience vs. Immediate Consistency.}
+{\stars{5} Ideal fit for asynchronous telemetry and bursty workloads.}
+{Recommended as the primary macro-architecture for ingestion pipelines.}
+

@@ -1,0 +1,14 @@
+\babel@toc {english}{}\relax 
+\contentsline {section}{\numberline {1}Introduction and System Overview}{3}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Problem Statement and Objectives}{3}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Pipeline Architecture}{3}{subsection.1.2}%
+\contentsline {section}{\numberline {2}Data Exploration and Understanding}{4}{section.2}%
+\contentsline {subsection}{\numberline {2.1}Legal Document Corpus}{4}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}RES Q\&A Dataset and Evaluation Subset}{5}{subsection.2.2}%
+\contentsline {section}{\numberline {3}Baseline Execution and Qualitative Error Analysis}{7}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Full-Corpus Baseline Results}{7}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Qualitative Error Analysis}{7}{subsection.3.2}%
+\contentsline {section}{\numberline {4}Pipeline Improvements and Experimental Results}{9}{section.4}%
+\contentsline {subsection}{\numberline {4.1}LLM and Prompt Engineering}{9}{subsection.4.1}%
+\contentsline {subsection}{\numberline {4.2}Hybrid Retrieval, Structure-Aware Chunking, and Reranking}{9}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}Final Full-Benchmark Evaluation ($n = 100$)}{10}{subsection.4.3}%
