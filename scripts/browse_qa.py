@@ -23,6 +23,7 @@ import os
 import re
 import sys
 import threading
+import unicodedata
 from datetime import datetime, timezone
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -83,8 +84,8 @@ def atomic_write_text(path: Path, text: str) -> None:
 
 def normalize_vbpl_to_filename(vbpl: str) -> str:
     """Convert VBPL code like '14/2022/TT-NHNN' to '14_2022_TT-NHNN.txt'."""
-    cleaned = re.sub(r"\s+", "", vbpl.strip())
-    if not cleaned or cleaned.lower() == "nan":
+    cleaned = unicodedata.normalize("NFC", re.sub(r"\s+", "", vbpl.strip()))
+    if not cleaned or cleaned.lower() == "nan" or "khôngtríchxuất" in cleaned.lower():
         return ""
     if cleaned.endswith(".txt"):
         return cleaned.replace("/", "_")
@@ -555,8 +556,10 @@ class QABrowserContext:
         self.eval_csv = eval_csv
         self.docs_dir = docs_dir
         self.results_dir = results_dir
-        self.corpus_files: set[str] = (
-            {p.name for p in docs_dir.iterdir() if p.is_file()} if docs_dir.is_dir() else set()
+        self.corpus_files: dict[str, str] = (
+            {unicodedata.normalize("NFC", p.name): p.name for p in docs_dir.iterdir() if p.is_file()}
+            if docs_dir.is_dir()
+            else {}
         )
         self.results_csv = results_csv if (results_csv and results_csv.is_file()) else self._default_results_csv()
         self.rows = self._load_rows(self.results_csv)
@@ -622,14 +625,15 @@ class QABrowserContext:
                     "index": int(idx),
                     "question": str(row["Câu Hỏi"]).strip(),
                     "ground_truth": str(row["Trả lời"]).strip(),
-                    "vbpl": vbpl,
-                    "vbpl_file": vbpl_file,
+                    "vbpl": "" if "không trích xuất" in vbpl.lower() else vbpl,
+                    "vbpl_file": self.corpus_files.get(vbpl_file, vbpl_file),
                     "vbpl_in_corpus": bool(vbpl_file and vbpl_file in self.corpus_files),
                     "urax_answer": urax,
                     "has_prediction": res is not None,
                     "prediction": res["prediction"] if res else "",
                     "retrieved_files": [
-                        {"name": fn, "in_corpus": fn in self.corpus_files} for fn in retrieved_files
+                        {"name": self.corpus_files.get(unicodedata.normalize("NFC", fn), fn), "in_corpus": unicodedata.normalize("NFC", fn) in self.corpus_files}
+                        for fn in retrieved_files
                     ],
                     "metrics": res["metrics"] if res else {},
                 }

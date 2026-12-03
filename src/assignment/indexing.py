@@ -1,6 +1,7 @@
 import os
+import warnings
 from pathlib import Path
-from typing import List, Optional
+from typing import List, Optional, Tuple
 from tqdm import tqdm
 from langchain_core.documents import Document
 from langchain_text_splitters import RecursiveCharacterTextSplitter
@@ -86,6 +87,46 @@ def chunk_legal_documents(
                 chunks.extend(fallback_splitter.split_documents([sub_doc]))
     return chunks
 
+def check_embedding_truncation(texts: List[str], embeddings) -> Tuple[int, int, Optional[int]]:
+    """
+    Check whether any chunk exceeds the embedding model's max_seq_length.
+    Emits a warning if truncation will occur during embedding.
+
+    Returns:
+        (truncated_count, max_tokens_observed, max_seq_length)
+    """
+    client = getattr(embeddings, "client", None) or getattr(embeddings, "_client", None)
+    tokenizer = getattr(client, "tokenizer", None) if client is not None else None
+    max_seq_length = getattr(client, "max_seq_length", None) if client is not None else None
+    if max_seq_length is None and tokenizer is not None:
+        max_seq_length = getattr(tokenizer, "model_max_length", None)
+
+    if tokenizer is None or not max_seq_length or max_seq_length > 100_000:
+        return 0, 0, None
+
+    special_tokens = tokenizer.num_special_tokens_to_add(pair=False)
+    truncated_count = 0
+    max_tokens = 0
+    for text in texts:
+        n_tokens = len(tokenizer.tokenize(text)) + special_tokens
+        if n_tokens > max_tokens:
+            max_tokens = n_tokens
+        if n_tokens > max_seq_length:
+            truncated_count += 1
+
+    if truncated_count > 0:
+        pct = 100.0 * truncated_count / max(len(texts), 1)
+        msg = (
+            f"Embedding truncation alert: {truncated_count}/{len(texts)} chunks ({pct:.2f}%) "
+            f"exceed max_seq_length={max_seq_length} tokens (max observed={max_tokens} tokens). "
+            f"Reduce chunk_size or use a model with a larger context window."
+        )
+        warnings.warn(msg, UserWarning, stacklevel=2)
+        print(f"WARNING: {msg}")
+
+    return truncated_count, max_tokens, max_seq_length
+
+
 def build_faiss_index(
     chunks: List[Document],
     embedding_model_name: str,
@@ -100,6 +141,7 @@ def build_faiss_index(
     vectorstore = None
     texts = [c.page_content for c in chunks]
     metadatas = [c.metadata for c in chunks]
+    check_embedding_truncation(texts, embeddings)
 
     for i in tqdm(range(0, len(texts), batch_size), desc="Embedding and adding to FAISS"):
         batch_texts = texts[i : i + batch_size]

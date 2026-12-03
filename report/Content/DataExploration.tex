@@ -28,15 +28,22 @@ Exploratory analysis audited all files in the provided Vietnamese legal corpus:
 The RES evaluation dataset contains 2,745 unique Q\&A pairs with complete question, answer, and legal document reference fields:
 \begin{itemize}[leftmargin=*]
   \item \textbf{Question and Answer Complexity}: 72.2\% of questions are compound or multi-part queries, while 92.2\% of reference answers cite specific articles (\textit{Điều}) and 57.0\% cite clauses (\textit{Khoản}).
-  \item \textbf{Corpus Coverage Gap}: Across all 2,745 pairs, 315 unique legal document codes are cited, yet only 8 of those 315 codes (2.5\%) match document identifiers in the corpus (covering 51 of 2,745 pairs, or 1.9\%). This coverage gap makes faithful abstention and precise retrieval critical.
+  \item \textbf{Corpus Coverage Gap and Domain Mismatch}: Across all 2,745 RES pairs, 772 rows (28.1\%) have unextracted references (\textit{``Không trích xuất được''}) and 1,973 rows (71.9\%) cite 314 unique valid VBPL codes; only 8 of those 314 codes (2.55\%) match document files in \texttt{data/export\_1/} (covering 51 of 2,745 pairs, or 1.86\%). Crucially, this gap is \emph{not} caused by an outdated corpus: header issuance dates parsed from 16,356 of 16,439 corpus files span 1945--2025, including 1,090 documents from 2024 and 25 from 2025. Instead, it reflects an \textbf{issuing-authority domain mismatch}: 63.7\% of valid VBPL references in \texttt{res.csv} (1,256/1,973) are State Bank of Vietnam (\texttt{NHNN}) regulations and 22.5\% (444/1,973) are Government decrees (\texttt{NĐ-CP}), whereas \texttt{data/export\_1/} is dominated by provincial/municipal (\texttt{UBND}: 49.8\%, \texttt{HĐND}: 10.0\%) and labor (\texttt{BLĐTBXH}: 5.3\%) documents, containing only 23 \texttt{NHNN} files (0.13\%). This mismatch makes faithful abstention and precise retrieval critical.
   \item \textbf{Locked Stratified Subset}: Taking the first 100 rows sequentially yields only 21 unique legal document references, introducing strong topic bias. Instead, we locked a stratified random sample of 100 Q\&A pairs spanning 55 unique legal document references as our reproducible benchmark.
 \end{itemize}
 
-\Cref{fig:eda_qa_diversity} highlights the question intent diversity and topic distribution across the RES dataset.
+\Cref{fig:eda_qa_diversity} and \Cref{fig:eda_corpus_mismatch} highlight the question intent diversity, VBPL reference overlap, issuance-year recency, and issuing-authority mismatch between the corpus and RES dataset.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.95\textwidth]{graphics/eda_qa_diversity.png}
 \caption{Question intent categories and diversity across the RES Q\&A dataset.}
 \label{fig:eda_qa_diversity}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.95\textwidth]{graphics/eda_corpus_mismatch.png}
+\caption{Reference VBPL overlap, issuance-year distribution (2014--2025), and issuing-authority domain mismatch between \texttt{data/export\_1/} and \texttt{res.csv}.}
+\label{fig:eda_corpus_mismatch}
 \end{figure}

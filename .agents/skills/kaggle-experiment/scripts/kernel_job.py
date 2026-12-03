@@ -153,9 +153,11 @@ def link_data() -> Path:
     data_dir = SRC / "data"
     data_dir.mkdir(parents=True, exist_ok=True)
 
-    # Corpus: Kaggle auto-extracts Dataset.zip into export_1/; keep zip fallback.
+    # Corpus: Kaggle auto-extracts Dataset.zip into export_1/; keep zip/raw fallback.
     export_src = next((p for p in data_root.rglob("export_1") if p.is_dir()), None)
-    zip_path = data_root / "Dataset.zip"
+    zip_path = data_root / "Dataset.zip.raw"
+    if not zip_path.is_file():
+        zip_path = data_root / "Dataset.zip"
     export_dst = data_dir / "export_1"
     if export_src is not None:
         _link_replace(export_src, export_dst)
@@ -169,11 +171,12 @@ def link_data() -> Path:
     else:
         raise RuntimeError(f"no export_1/ or Dataset.zip under {data_root}")
 
-    for csv_name in ("res.csv", "eval_subset_100.csv"):
+    for csv_name in ("res.csv", "eval_subset_100.csv", "eval_in_corpus_51.csv"):
         csv_src = data_root / csv_name
-        if not csv_src.is_file():
+        if csv_src.is_file():
+            _link_replace(csv_src, data_dir / csv_name)
+        elif csv_name in ("res.csv", "eval_subset_100.csv"):
             raise RuntimeError(f"missing {csv_name} under {data_root}")
-        _link_replace(csv_src, data_dir / csv_name)
 
     faiss_src = data_root / "faiss_db"
     if faiss_src.is_dir() and (faiss_src / "index.faiss").is_file():

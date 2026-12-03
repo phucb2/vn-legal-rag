@@ -9,7 +9,7 @@ wheels/
 # Virtual environments
 .venv
 .DS_Store
-faiss_db/
+faiss_db*/
 results/
 *.parquet
 *.feather

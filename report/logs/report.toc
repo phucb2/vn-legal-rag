@@ -12,3 +12,4 @@
 \contentsline {subsection}{\numberline {4.1}LLM and Prompt Engineering}{9}{subsection.4.1}%
 \contentsline {subsection}{\numberline {4.2}Hybrid Retrieval, Structure-Aware Chunking, and Reranking}{9}{subsection.4.2}%
 \contentsline {subsection}{\numberline {4.3}Final Full-Benchmark Evaluation ($n = 100$)}{10}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.4}Controlled In-Corpus RAG Ablation ($n = 51$)}{11}{subsection.4.4}%

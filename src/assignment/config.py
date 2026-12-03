@@ -18,7 +18,8 @@ GOOGLE_SHEET_CSV_URL = f"https://docs.google.com/spreadsheets/d/{GOOGLE_SHEET_ID
 # Models & Indexing Defaults
 DEFAULT_EMBEDDING_MODEL = "keepitreal/vietnamese-sbert"
 DEFAULT_LLM_MODEL = "Qwen/Qwen1.5-1.8B"
-DEFAULT_CHUNK_SIZE = 2000
+# 500 chars keeps Vietnamese legal chunks within vietnamese-sbert's 256-token max_seq_length
+DEFAULT_CHUNK_SIZE = 500
 DEFAULT_CHUNK_OVERLAP = 50
 DEFAULT_TOP_K = 5
 DEFAULT_BATCH_SIZE = 512

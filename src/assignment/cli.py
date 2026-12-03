@@ -7,6 +7,8 @@ from .config import (
     DOCUMENTS_PATH,
     EVAL_CSV_PATH,
     FAISS_DIR,
+    DEFAULT_CHUNK_SIZE,
+    DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_LLM_MODEL,
     get_device
@@ -41,6 +43,8 @@ def main():
     parser.add_argument("--emb", type=str, default=DEFAULT_EMBEDDING_MODEL, help="Embedding model ID")
     parser.add_argument("--k", type=int, default=5, help="Number of context passages to retrieve")
     parser.add_argument("--chunk-strategy", choices=["fixed", "legal"], default="fixed", help="Document chunking strategy")
+    parser.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE, help="Max characters per chunk")
+    parser.add_argument("--chunk-overlap", type=int, default=DEFAULT_CHUNK_OVERLAP, help="Overlapping characters between chunks")
     parser.add_argument("--index-dir", type=str, default=str(FAISS_DIR), help="Directory for FAISS index")
     parser.add_argument("--reranker", type=str, default=None, help="Optional CrossEncoder model ID for reranking")
     parser.add_argument("--fetch-k", type=int, default=20, help="Number of candidates to fetch before reranking")
@@ -62,7 +66,7 @@ def main():
         console.print(f"[cyan]Loading documents from {DOCUMENTS_PATH}...[/cyan]")
         docs = load_text_documents(DOCUMENTS_PATH, limit=args.doc_limit)
         console.print(f"[cyan]Splitting {len(docs)} documents into chunks ({args.chunk_strategy})...[/cyan]")
-        chunks = chunk_fn(docs)
+        chunks = chunk_fn(docs, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap)
         console.print(f"[cyan]Building FAISS index with {len(chunks)} chunks...[/cyan]")
         build_faiss_index(chunks, embedding_model_name=args.emb, output_dir=index_dir, device=device)
         console.print("[bold green]FAISS index build complete.[/bold green]")
@@ -79,7 +83,7 @@ def main():
         if not (index_dir / "index.faiss").exists():
             console.print(f"[yellow]FAISS index not found at {index_dir}. Automatically building index from documents...[/yellow]")
             docs = load_text_documents(DOCUMENTS_PATH, limit=args.doc_limit)
-            chunks = chunk_fn(docs)
+            chunks = chunk_fn(docs, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap)
             vectorstore = build_faiss_index(chunks, embedding_model_name=args.emb, output_dir=index_dir, device=device)
         else:
             console.print(f"[cyan]Loading FAISS index from {index_dir}...[/cyan]")
@@ -93,7 +97,7 @@ def main():
         else:
             console.print(f"[cyan]Building BM25 corpus from {DOCUMENTS_PATH}...[/cyan]")
             docs = load_text_documents(DOCUMENTS_PATH, limit=args.doc_limit)
-            chunks = chunk_fn(docs)
+            chunks = chunk_fn(docs, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap)
         bm25_retriever = BM25Retriever(chunks, k=args.k)
 
     if args.retriever == "dense":
@@ -130,22 +134,30 @@ def main():
     }
     prompt_fn = prompt_map[args.prompt]
 
-    # Step 6: Output filename
+    # Step 6 & 7: Evaluate (supports comma-separated --eval-csv and --output)
     sample_val = None if args.sample < 0 else args.sample
     sample_suffix = f"n{sample_val}" if sample_val else "full"
-    output_name = args.output or f"{args.retriever}_{args.llm.replace('/', '_')}_{sample_suffix}.csv"
+    eval_csvs = [p.strip() for p in args.eval_csv.split(",") if p.strip()]
+    outputs = [p.strip() for p in args.output.split(",") if p.strip()] if args.output else []
 
-    # Step 7: Evaluate
-    run_evaluation(
-        retriever=retriever,
-        llm=llm,
-        emb_model=emb_model,
-        csv_path=args.eval_csv,
-        sample_size=sample_val,
-        output_filename=output_name,
-        prompt_formatter=prompt_fn,
-        top_k=args.k
-    )
+    for i, csv_path in enumerate(eval_csvs):
+        if i < len(outputs):
+            output_name = outputs[i]
+        else:
+            stem = Path(csv_path).stem
+            suffix = f"{stem}_{sample_suffix}" if len(eval_csvs) > 1 else sample_suffix
+            output_name = f"{args.retriever}_{args.llm.replace('/', '_')}_{suffix}.csv"
+
+        run_evaluation(
+            retriever=retriever,
+            llm=llm,
+            emb_model=emb_model,
+            csv_path=csv_path,
+            sample_size=sample_val,
+            output_filename=output_name,
+            prompt_formatter=prompt_fn,
+            top_k=args.k
+        )
 
 if __name__ == "__main__":
     main()

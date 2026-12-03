@@ -325,9 +325,9 @@ def data(include_faiss: bool) -> None:
     zip_src = ROOT / "data" / "Dataset.zip"
     if not zip_src.is_file():
         raise click.ClickException(f"missing {zip_src}")
-    shutil.copy2(zip_src, stage / "Dataset.zip")
+    shutil.copy2(zip_src, stage / "Dataset.zip.raw")
 
-    for csv_name in ("res.csv", "eval_subset_100.csv"):
+    for csv_name in ("res.csv", "eval_subset_100.csv", "eval_in_corpus_51.csv"):
         csv_src = ROOT / "data" / csv_name
         if not csv_src.is_file():
             raise click.ClickException(f"missing {csv_src}")
