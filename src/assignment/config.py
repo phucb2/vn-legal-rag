@@ -23,6 +23,8 @@ DEFAULT_CHUNK_SIZE = 500
 DEFAULT_CHUNK_OVERLAP = 50
 DEFAULT_TOP_K = 5
 DEFAULT_BATCH_SIZE = 512
+DEFAULT_RERANKER_BATCH_SIZE = 16
+DEFAULT_RERANKER_MAX_LENGTH = 512
 
 def get_device() -> str:
     """Auto-detect optimal compute device (CUDA -> Apple Silicon MPS -> CPU)."""

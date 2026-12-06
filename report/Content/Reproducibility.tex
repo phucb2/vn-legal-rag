@@ -1,0 +1,40 @@
+\section{Reproducibility Instructions and Conclusion}
+
+\subsection{Reproducing Experiments Locally and on Colab}
+Resources: \href{https://github.com/phucb2/vn-legal-rag}{GitHub repository (\texttt{phucb2/vn-legal-rag})} and \href{https://drive.google.com/file/d/1OTaji9D8AdKSMal4GulOiAe2a-mIgFq_/view?usp=sharing}{Google Colab Demo} (open in Colab and run all cells on a T4 GPU).
+
+To reproduce experiments locally, all dependencies are pinned in \texttt{pyproject.toml} and \texttt{uv.lock} (Python 3.12), with automatic device detection for CUDA, Apple Silicon MPS, and CPU:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Clone Repository \& Install Dependencies}:
+\begin{quote}\small\ttfamily
+git clone https://github.com/phucb2/vn-legal-rag.git\\
+cd vn-legal-rag \&\& uv sync
+\end{quote}
+
+  \item \textbf{Build the Full-Corpus FAISS Index} (16,439 documents $\rightarrow$ 176,504 chunks):
+\begin{quote}\small\ttfamily
+uv run run\_experiment.py --build-index --sample 0
+\end{quote}
+
+  \item \textbf{Run the Baseline} (\texttt{Dense + Qwen1.5-1.8B}):
+\begin{quote}\small\ttfamily
+uv run run\_experiment.py --retriever dense --llm Qwen/Qwen1.5-1.8B \textbackslash\\
+\hspace*{1em}--prompt baseline --eval-csv data/eval\_subset\_100.csv --sample -1 \textbackslash\\
+\hspace*{1em}--output baseline\_dense\_Qwen1.5-1.8B\_n100.csv
+\end{quote}
+
+  \item \textbf{Run the Best Pipeline} (\texttt{Hybrid RRF + BGE-M3 + Qwen2.5-1.5B-Instruct}):
+\begin{quote}\small\ttfamily
+uv run run\_experiment.py --retriever hybrid \textbackslash\\
+\hspace*{1em}--reranker BAAI/bge-reranker-v2-m3 --fetch-k 20 \textbackslash\\
+\hspace*{1em}--llm Qwen/Qwen2.5-1.5B-Instruct --prompt instruct \textbackslash\\
+\hspace*{1em}--repetition-penalty 1.15 --eval-csv data/eval\_subset\_100.csv --sample -1 \textbackslash\\
+\hspace*{1em}--output rerank\_bge\_m3\_hybrid\_Qwen2.5-1.5B-Instruct\_n100.csv
+\end{quote}
+
+  \item \textbf{Run the In-Corpus Ablation}: Replace \texttt{--eval-csv data/eval\_subset\_100.csv} with \texttt{--eval-csv data/eval\_in\_corpus\_51.csv}. All evaluation outputs and per-question scores are automatically saved under \texttt{results/}.
+\end{enumerate}
+
+\subsection{Conclusion}
+We built and evaluated an improved Vietnamese legal RAG system under the 4B-parameter constraint. Exploratory analysis revealed both a 99.5\% long-document chunking requirement and an issuing-authority mismatch between the provincial-heavy corpus and the banking-heavy RES benchmark. By replacing the unpenalized base completion model with an instruction-tuned \texttt{Qwen2.5-1.5B-Instruct} generator, adding repetition penalties and a structured Vietnamese legal prompt, and upgrading retrieval from naive dense search to full-corpus Hybrid RRF with \texttt{BAAI/bge-reranker-v2-m3} reranking, we eliminated prompt leakage (47/100 $\rightarrow$ 0/100), lifted in-corpus \texttt{Target VBPL Hit@5} from 15.7\% to 76.5\%, and improved all five assignment metrics on the locked benchmark (Cosine Similarity $+0.1367$, Jaccard $+0.0843$, Token Overlap $+0.0758$, BLEU $+0.0615$, ROUGE-L $+0.0343$).

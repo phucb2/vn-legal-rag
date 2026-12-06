@@ -11,6 +11,7 @@ from .config import (
     DEFAULT_CHUNK_OVERLAP,
     DEFAULT_EMBEDDING_MODEL,
     DEFAULT_LLM_MODEL,
+    DEFAULT_RERANKER_BATCH_SIZE,
     get_device
 )
 from .embeddings import get_embedding_model
@@ -46,8 +47,12 @@ def main():
     parser.add_argument("--chunk-size", type=int, default=DEFAULT_CHUNK_SIZE, help="Max characters per chunk")
     parser.add_argument("--chunk-overlap", type=int, default=DEFAULT_CHUNK_OVERLAP, help="Overlapping characters between chunks")
     parser.add_argument("--index-dir", type=str, default=str(FAISS_DIR), help="Directory for FAISS index")
-    parser.add_argument("--reranker", type=str, default=None, help="Optional CrossEncoder model ID for reranking")
+    parser.add_argument("--reranker", type=str, default=None, help="Optional reranker model ID (CrossEncoder or Qwen3-Reranker)")
     parser.add_argument("--fetch-k", type=int, default=20, help="Number of candidates to fetch before reranking")
+    parser.add_argument("--min-score", type=float, default=None, help="Optional minimum reranker score threshold (falls back to top-k if none pass)")
+    parser.add_argument("--reranker-batch-size", type=int, default=DEFAULT_RERANKER_BATCH_SIZE, help="Batch size for reranker inference")
+    parser.add_argument("--reranker-max-length", type=int, default=None, help="Optional max token length for reranker (query, document) pairs")
+    parser.add_argument("--reranker-backend", choices=["auto", "cross-encoder", "qwen3"], default="auto", help="Reranker scoring backend")
     parser.add_argument("--prompt", choices=["baseline", "instruct", "structured", "strict_cite"], default="baseline", help="Prompt template style")
     parser.add_argument("--repetition-penalty", type=float, default=1.0, help="Repetition penalty for generation")
     parser.add_argument("--eval-csv", type=str, default=str(EVAL_CSV_PATH), help="Path to evaluation Q&A CSV")
@@ -108,13 +113,17 @@ def main():
         retriever = HybridRetriever(dense_retriever, bm25_retriever, k=args.k)
 
     if args.reranker:
-        console.print(f"[cyan]Wrapping retriever with CrossEncoder reranker: {args.reranker}...[/cyan]")
+        console.print(f"[cyan]Wrapping retriever with reranker: {args.reranker} (backend={args.reranker_backend})...[/cyan]")
         retriever = RerankingRetriever(
             base_retriever=retriever,
             model_name=args.reranker,
             k=args.k,
             fetch_k=args.fetch_k,
-            device=device
+            min_score=args.min_score,
+            device=device,
+            batch_size=args.reranker_batch_size,
+            max_length=args.reranker_max_length,
+            backend=args.reranker_backend,
         )
 
     # Step 4: Initialize LLM

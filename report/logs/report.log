@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  27 NOV 2026 11:34
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (TeX Live 2026) (preloaded format=pdflatex 2026.10.1)  3 DEC 2026 21:02
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -1048,7 +1048,8 @@ File: l3backend-pdftex.def 2025-10-09 L3 backend support: PDF output (pdfTeX)
 \l__color_backend_stack_int=\count350
 ) (logs/report.aux (logs/Content/Introduction.aux)
 (logs/Content/DataExploration.aux) (logs/Content/BaselineAnalysis.aux)
-(logs/Content/Improvements.aux) (logs/Content/References.aux))
+(logs/Content/Improvements.aux) (logs/Content/Demonstration.aux)
+(logs/Content/Reproducibility.aux) (logs/Content/References.aux))
 \openout1 = `report.aux'.
 
 LaTeX Font Info:    Checking defaults for OML/cmm/m/it on input line 50.
@@ -1155,7 +1156,7 @@ erthousand on input line 50.
 LaTeX Info: Redefining \ohm on input line 50.
 Package gensymb Info: Using \textohm for \ohm on input line 50.
 Package gensymb Info: Using \textmu for \micro on input line 50.
-<graphics/hcmut.png, id=63, 291.0072pt x 293.898pt>
+<graphics/hcmut.png, id=95, 291.0072pt x 293.898pt>
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 52.
@@ -1196,24 +1197,46 @@ LaTeX Font Info:    Font shape `T5/cmtt/bx/n' in size <12> not available
 \openout2 = `Content/Introduction.aux'.
 
 
-(./Content/Introduction.tex)
+(./Content/Introduction.tex
+Underfull \hbox (badness 1635) in paragraph at lines 15--16
+[]\T5/cmr/bx/n/12 Retrieval and Rerank-ing\T5/cmr/m/n/12 : The ar-chi-tec-ture 
+sup-ports dense vec-tor re-trieval,
+ []
+
+
+Underfull \hbox (badness 2828) in paragraph at lines 15--16
+\T5/cmr/m/n/12 sparse lex-i-cal re-trieval (BM25), hy-brid re-trieval via Re-ci
+p-ro-cal Rank Fu-sion
+ []
+
+
+Underfull \hbox (badness 5105) in paragraph at lines 15--16
+\T5/cmr/m/n/12 (RRF), and a second-stage neu-ral reranker sup-port-ing both Cro
+ss-Encoder
+ []
+
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 18.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+[3
+
+])
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 57.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [3
-
-]
+ [4]
 \openout2 = `Content/DataExploration.aux'.
 
  (./Content/DataExploration.tex
-<graphics/eda_corpus_lengths.png, id=104, 932.283pt x 296.307pt>
+<graphics/eda_corpus_lengths.png, id=153, 932.283pt x 296.307pt>
 File: graphics/eda_corpus_lengths.png Graphic file (type png)
 <use graphics/eda_corpus_lengths.png>
 Package pdftex.def Info: graphics/eda_corpus_lengths.png  used on input line 15
 .
 (pdftex.def)             Requested size: 432.48051pt x 137.4558pt.
-<graphics/eda_doc_types.png, id=105, 642.4803pt x 339.669pt>
+<graphics/eda_doc_types.png, id=154, 642.4803pt x 339.669pt>
 File: graphics/eda_doc_types.png Graphic file (type png)
 <use graphics/eda_doc_types.png>
 Package pdftex.def Info: graphics/eda_doc_types.png  used on input line 22.
@@ -1222,7 +1245,7 @@ File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 26.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [4
+ [5
 
 
 
@@ -1231,157 +1254,298 @@ File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 33.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [5 <./graphics/eda_doc_types.png>]
-<graphics/eda_qa_diversity.png, id=121, 1004.553pt x 317.988pt>
+[6 <./graphics/eda_doc_types.png>]
+Overfull \hbox (5.89006pt too wide) in paragraph at lines 59--59
+[]|\T5/cmtt/m/n/10 50/2024/TT-NHNN 
+ []
+
+
+Overfull \hbox (5.89006pt too wide) in paragraph at lines 59--59
+[]|\T5/cmtt/m/n/10 50/2024/TT-NHNN 
+ []
+
+
+Underfull \hbox (badness 7379) in paragraph at lines 64--64
+[]\T5/cmr/bx/n/12 Key Find-ing (Cor-pus Gap & Le-gal Amend-ment Risk): \T5/cmr/
+m/n/12 Al-though
+ []
+
+<graphics/eda_qa_diversity.png, id=174, 1004.553pt x 317.988pt>
 File: graphics/eda_qa_diversity.png Graphic file (type png)
 <use graphics/eda_qa_diversity.png>
-Package pdftex.def Info: graphics/eda_qa_diversity.png  used on input line 39.
+Package pdftex.def Info: graphics/eda_qa_diversity.png  used on input line 68.
 (pdftex.def)             Requested size: 432.48051pt x 136.902pt.
-<graphics/eda_corpus_mismatch.png, id=122, 867.69168pt x 491.88768pt>
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 72.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+[7]
+<graphics/eda_corpus_mismatch.png, id=188, 867.69168pt x 491.88768pt>
 File: graphics/eda_corpus_mismatch.png Graphic file (type png)
 <use graphics/eda_corpus_mismatch.png>
-Package pdftex.def Info: graphics/eda_corpus_mismatch.png  used on input line 4
-6.
+Package pdftex.def Info: graphics/eda_corpus_mismatch.png  used on input line 7
+5.
 (pdftex.def)             Requested size: 432.48051pt x 245.17015pt.
 )
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 58.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [6 <./graphics/eda_qa_diversity.png> <./graphics/eda_corpus_mismatch.png>]
+ [8 <./graphics/eda_qa_diversity.png> <./graphics/eda_corpus_mismatch.png>]
 \openout2 = `Content/BaselineAnalysis.aux'.
 
-
 (./Content/BaselineAnalysis.tex
-Underfull \hbox (badness 10000) in alignment at lines 20--20
+Underfull \hbox (badness 10000) in alignment at lines 28--28
 [][][][][][] 
  []
 
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 29.
+Package pdftex.def Info: graphics/hcmut.png  used on input line 34.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
-[7
-
-
-
-])
-File: graphics/hcmut.png Graphic file (type png)
-<use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 59.
-(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [8]
-\openout2 = `Content/Improvements.aux'.
-
- (./Content/Improvements.tex
-File: graphics/hcmut.png Graphic file (type png)
-<use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 32.
-(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [9
+[9
 
 
 
 ]
-Underfull \hbox (badness 10000) in paragraph at lines 33--34
-[]\T5/cmr/bx/n/12 Cross-Encoder Rerank-ing\T5/cmr/m/n/12 : Added a mul-ti-lin-g
-ual cross-encoder reranker
+Underfull \hbox (badness 10000) in paragraph at lines 45--46
+\T5/cmr/m/n/12 (Cell 5) in-vokes \T5/cmtt/m/n/12 HuggingFacePipeline.from_model
+_id(...) \T5/cmr/m/n/12 with-out
  []
 
 
-Underfull \hbox (badness 5331) in paragraph at lines 33--34
-\T5/cmr/m/n/12 (\T5/cmtt/m/n/12 mmarco-mMiniLMv2-L12-H384-v1\T5/cmr/m/n/12 ) th
-at dedu-pli-cates top-20 hy-brid can-di-dates
- []
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 56.
-
-
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 56.
-
-
-Underfull \hbox (badness 1178) in paragraph at lines 57--58
-[]\T5/cmr/m/n/12 We eval-u-ated our se-lected configuration^^Vfull-corpus Hy-br
-id RRF paired with
- []
-
-
-Underfull \hbox (badness 1152) in paragraph at lines 57--58
-\T5/cmtt/m/n/12 Qwen2.5-1.5B-Instruct\T5/cmr/m/n/12 , struc-tured in-struc-tion
- prompt-ing, and rep-e-ti-tion penalty
+Underfull \hbox (badness 1087) in paragraph at lines 45--46
+\T5/cmr/m/n/12 in-put prompt and all 5 re-trieved pas-sages. On the 30-question
+ note-book run
  []
 
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 76.
+Package pdftex.def Info: graphics/hcmut.png  used on input line 46.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
 [10]
+<graphics/baseline_idx43_drift.png, id=215, 592.614pt x 296.307pt>
+File: graphics/baseline_idx43_drift.png Graphic file (type png)
+<use graphics/baseline_idx43_drift.png>
+Package pdftex.def Info: graphics/baseline_idx43_drift.png  used on input line 
+51.
+(pdftex.def)             Requested size: 418.82375pt x 209.41641pt.
+)
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 59.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+ [11 <./graphics/baseline_idx43_drift.png>]
+\openout2 = `Content/Improvements.aux'.
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 79.
+ (./Content/Improvements.tex
+Underfull \hbox (badness 1838) in paragraph at lines 4--5
+[]\T5/cmr/m/n/12 To ad-dress the rep-e-ti-tion loops and prompt leak-age iden-t
+i-fied in the base-
+ []
 
 
-Package hyperref Warning: Token not allowed in a PDF string (Unicode):
-(hyperref)                removing `math shift' on input line 79.
+Underfull \hbox (badness 1694) in paragraph at lines 4--5
+\T5/cmr/m/n/12 line, we in-tro-duced a rep-e-ti-tion penalty (1.15), proper end
+-of-sequence stop-ping
+ []
 
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 101.
+Package pdftex.def Info: graphics/hcmut.png  used on input line 33.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
-[11])
+[12
+
+
+
+]
+Underfull \hbox (badness 10000) in paragraph at lines 40--41
+\T5/cmtt/m/n/12 AITeamVN/Vietnamese_Reranker\T5/cmr/m/n/12 , \T5/cmtt/m/n/12 Qw
+en/Qwen3-Reranker-0.6B\T5/cmr/m/n/12 , and op-tional
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 41--42
+[]\T5/cmr/bx/n/12 Legal Structure-Aware Chunk-ing\T5/cmr/m/n/12 : Im-ple-mented
+ \T5/cmtt/m/n/12 chunk_legal_documents
+ []
+
+
+Underfull \hbox (badness 1895) in paragraph at lines 41--42
+\T5/cmr/m/n/12 fixed win-dows (\T5/cmtt/m/n/12 chunk_size=500\T5/cmr/m/n/12 , t
+ested in the \T5/cmtt/m/n/12 Qwen3-Embedding \T5/cmr/m/n/12 con-fig-u-ra-tion
+ []
+
+
+Underfull \hbox (badness 4048) in paragraph at lines 45--46
+[]\T5/cmr/m/n/12 To eval-u-ate the im-pact of second-stage neu-ral rerank-ing o
+n top of full-
+ []
+
+
+Underfull \hbox (badness 1389) in paragraph at lines 45--46
+\T5/cmr/m/n/12 corpus Hy-brid RRF, we tested \T5/cmr/bx/n/12 Hy-brid RRF \T5/cm
+r/m/n/12 alone against \T5/cmr/bx/n/12 Hy-brid RRF +
+ []
+
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 46.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+[13]
+Underfull \hbox (badness 10000) in alignment at lines 63--63
+[][][][][] 
+ []
+
+
+Overfull \hbox (1.27069pt too wide) in alignment at lines 89--89
+[][][][][] 
+ []
+
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 91.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+[14])
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
 Package pdftex.def Info: graphics/hcmut.png  used on input line 60.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [12]
+ [15]
+\openout2 = `Content/Demonstration.aux'.
+
+ (./Content/Demonstration.tex
+Underfull \hbox (badness 10000) in paragraph at lines 11--12
+[][][]\T5/cmr/m/n/12 Table 5.1[][] presents full Viet-namese ex-am-ples com-par
+-ing the base-line
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 11--12
+\T5/cmr/m/n/12 (\T5/cmtt/m/n/12 Dense + Qwen1.5-1.8B\T5/cmr/m/n/12 ) against ou
+r im-proved pipeline (\T5/cmtt/m/n/12 Hybrid RRF +
+ []
+
+
+Underfull \hbox (badness 10000) in paragraph at lines 11--12
+\T5/cmtt/m/n/12 BAAI/bge-reranker-v2-m3 + Qwen2.5-1.5B-Instruct\T5/cmr/m/n/12 )
+. Fol-low-ing the eval-u-a-tion
+ []
+
+LaTeX Font Info:    Font shape `T5/cmtt/bx/n' in size <10> not available
+(Font)              Font shape `T5/cmtt/m/n' tried instead on input line 19.
+
+Overfull \hbox (1.24332pt too wide) in alignment at lines 15--21
+ [] [] [] [] 
+ []
+
+
+Overfull \hbox (1.24332pt too wide) in alignment at lines 21--25
+ [] [] [] [] 
+ []
+
+
+Overfull \hbox (1.24332pt too wide) in alignment at lines 25--27
+ [] [] [] [] 
+ []
+
+
+Overfull \hbox (1.24332pt too wide) in alignment at lines 27--57
+ [] [] [] [] 
+ []
+
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 57.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+[16
+
+
+
+]
+ignored: Infinite glue shrinkage found in box being split
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 57.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+ [17])
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 61.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+ [18]
+\openout2 = `Content/Reproducibility.aux'.
+
+ (./Content/Reproducibility.tex
+Underfull \hbox (badness 10000) in paragraph at lines 29--34
+| \T5/cmtt/m/n/10.95 --repetition-penalty 1.15 --eval-csv data/eval_subset_100.
+csv
+ []
+
+)
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 62.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+ [19
+
+
+
+]
+File: graphics/hcmut.png Graphic file (type png)
+<use graphics/hcmut.png>
+Package pdftex.def Info: graphics/hcmut.png  used on input line 62.
+(pdftex.def)             Requested size: 20.0pt x 20.19826pt.
+ [20]
 \openout2 = `Content/References.aux'.
 
  (./Content/References.tex)
 File: graphics/hcmut.png Graphic file (type png)
 <use graphics/hcmut.png>
-Package pdftex.def Info: graphics/hcmut.png  used on input line 61.
+Package pdftex.def Info: graphics/hcmut.png  used on input line 63.
 (pdftex.def)             Requested size: 20.0pt x 20.19826pt.
- [13
+ [21
 
 
 
 ] (logs/report.aux
 (logs/Content/Introduction.aux) (logs/Content/DataExploration.aux)
 (logs/Content/BaselineAnalysis.aux) (logs/Content/Improvements.aux)
+(logs/Content/Demonstration.aux) (logs/Content/Reproducibility.aux)
 (logs/Content/References.aux))
  ***********
 LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
  ***********
 Package rerunfilecheck Info: File `report.out' has not changed.
-(rerunfilecheck)             Checksum: D46E278BCB65822DDE01585E90530916;3369.
+(rerunfilecheck)             Checksum: D5A3A81E4428FF7911A3467D022F5188;5090.
  ) 
 Here is how much of TeX's memory you used:
- 28952 strings out of 469006
- 550635 string characters out of 5454813
- 946728 words of memory out of 5000000
- 57049 multiletter control sequences out of 15000+600000
- 655159 words of font info for 116 fonts, out of 8000000 for 9000
+ 29086 strings out of 469006
+ 553862 string characters out of 5454813
+ 958028 words of memory out of 5000000
+ 57132 multiletter control sequences out of 15000+600000
+ 660283 words of font info for 121 fonts, out of 8000000 for 9000
  319 hyphenation exceptions out of 8191
- 90i,25n,97p,1553b,727s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 90i,25n,97p,1553b,793s stack positions out of 10000i,1000n,20000p,200000b,200000s
  </Users/phucb/Library/texlive/2026basic/texmf-var/fonts/pk/ljfour/jknappen/e
 c/tcrm1200.600pk></usr/local/texlive/2026basic/texmf-dist/fonts/type1/public/am
-sfonts/cm/cmmi10.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/publi
-c/amsfonts/cm/cmmi12.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/p
-ublic/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type
-1/public/amsfonts/cm/cmr12.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vn
+sfonts/cm/cmmi12.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/publi
+c/amsfonts/cm/cmr10.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1/pu
+blic/amsfonts/cm/cmr12.pfb></usr/local/texlive/2026basic/texmf-dist/fonts/type1
+/public/amsfonts/cm/cmsy10.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vn
 r/vnbx10.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vnr/vnbx12.pfb></Use
-rs/phucb/Library/texmf/fonts/type1/vntex/vnr/vnr10.pfb></Users/phucb/Library/te
-xmf/fonts/type1/vntex/vnr/vnr12.pfb></Users/phucb/Library/texmf/fonts/type1/vnt
-ex/vnr/vnti12.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vnr/vntt12.pfb>
-
-Output written on logs/report.pdf (13 pages, 452204 bytes).
+rs/phucb/Library/texmf/fonts/type1/vntex/vnr/vnbxti10.pfb></Users/phucb/Library
+/texmf/fonts/type1/vntex/vnr/vnr10.pfb></Users/phucb/Library/texmf/fonts/type1/
+vntex/vnr/vnr12.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vnr/vnr8.pfb>
+</Users/phucb/Library/texmf/fonts/type1/vntex/vnr/vnti10.pfb></Users/phucb/Libr
+ary/texmf/fonts/type1/vntex/vnr/vnti12.pfb></Users/phucb/Library/texmf/fonts/ty
+pe1/vntex/vnr/vntt10.pfb></Users/phucb/Library/texmf/fonts/type1/vntex/vnr/vntt
+12.pfb>
+Output written on logs/report.pdf (21 pages, 621970 bytes).
 PDF statistics:
- 251 PDF objects out of 1000 (max. 8388607)
- 202 compressed objects within 3 object streams
- 51 named destinations out of 1000 (max. 500000)
- 150 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 388 PDF objects out of 1000 (max. 8388607)
+ 320 compressed objects within 4 object streams
+ 82 named destinations out of 1000 (max. 500000)
+ 219 words of extra memory for PDF output out of 10000 (max. 10000000)
 

@@ -22,12 +22,15 @@ def load_generator_pipeline(
 
     print(f"Loading LLM '{model_id}' on {device} (dtype={torch_dtype})...")
     tokenizer = AutoTokenizer.from_pretrained(model_id, trust_remote_code=True)
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        torch_dtype=torch_dtype,
-        trust_remote_code=True
-    )
-    if device in ("cuda", "mps"):
+    load_kwargs: Dict[str, Any] = {
+        "torch_dtype": torch_dtype,
+        "trust_remote_code": True,
+        "low_cpu_mem_usage": True,
+    }
+    if device == "cuda":
+        load_kwargs["device_map"] = {"": "cuda"}
+    model = AutoModelForCausalLM.from_pretrained(model_id, **load_kwargs)
+    if device == "mps":
         model = model.to(device)
 
     pipe = pipeline(

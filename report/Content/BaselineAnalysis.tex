@@ -1,11 +1,19 @@
-\section{Baseline Execution and Qualitative Error Analysis}
+\section{Experimental Setup and Baseline Analysis}
 
-\subsection{Full-Corpus Baseline Results}
-We indexed all 16,439 legal documents (176,504 passages) and evaluated the baseline RAG pipeline—dense retrieval (top-5 passages) paired with \texttt{Qwen1.5-1.8B} using greedy decoding and the baseline prompt—on all 100 questions of the locked evaluation subset. \Cref{tab:exp001_metrics} reports the baseline scores.
+\subsection{Experimental Setup}
+All experiments share a unified indexing, evaluation, and scoring setup unless explicitly noted otherwise:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Corpus \& Indexing}: All 16,439 legal documents (\texttt{data/export\_1/}) are segmented into 176,504 passages (\texttt{chunk\_size=2000}, \texttt{chunk\_overlap=50}) and indexed with \texttt{keepitreal/vietnamese-sbert} in FAISS (and full-corpus BM25 for hybrid retrieval), retrieving top-$k=5$ passages per query.
+  \item \textbf{Evaluation Benchmarks}: Primary end-to-end evaluations use the \textbf{Locked Stratified Benchmark} (\texttt{data/eval\_subset\_100.csv}, $n=100$, spanning 55 unique VBPL references). Controlled retrieval and reranking ablations additionally use the \textbf{In-Corpus Benchmark} (\texttt{data/eval\_in\_corpus\_51.csv}, $n=51$), comprising all RES pairs whose cited VBPL documents exist in the corpus.
+  \item \textbf{Generation \& Scoring}: Models ($<4$B parameters) run in \texttt{float16} with greedy decoding (\texttt{temperature=0}, \texttt{max\_new\_tokens=256}, \texttt{return\_full\_text=False}), evaluated on Cosine Similarity, Jaccard Similarity, Token Overlap, BLEU, ROUGE-L, and \texttt{Target VBPL Hit@5}.
+\end{itemize}
+
+\subsection{Baseline Results}
+We evaluated the baseline RAG pipeline—dense retrieval paired with \texttt{Qwen1.5-1.8B}, greedy decoding (\texttt{repetition\_penalty=1.0}), and the baseline prompt—on the locked benchmark. \Cref{tab:exp001_metrics} reports the baseline scores.
 
 \begin{table}[H]
 \centering
-\caption{Baseline Evaluation Metrics on the Locked Subset ($n = 100$)}
+\caption{Baseline Evaluation Metrics on the Locked Benchmark}
 \label{tab:exp001_metrics}
 \begin{tabularx}{\textwidth}{l r r r r r}
 \toprule
@@ -28,3 +36,19 @@ Manual inspection of the 100 baseline predictions (mean length 732 characters vs
   \item \textbf{Off-Topic Retrieval and Corpus Coverage}: Only 5 of the 100 benchmark questions have matching document codes in the corpus, and dense top-5 retrieval surfaced the target document for only 2 of those 5. When off-topic passages are retrieved (e.g., labor or social-allowance decisions for banking queries), the model either copies irrelevant text or fabricates plausible-looking numerical schedules.
   \item \textbf{Insufficient Abstention (6/100)}: Only 6\% of responses state that the provided context lacks sufficient information, despite over 95\% of queries missing the exact target statute.
 \end{enumerate}
+
+\subsection{Known Baseline Implementation Bugs}
+Code inspection of the provided \texttt{Baseline.ipynb} notebook revealed three implementation defects that distort retrieval quality and evaluation scores:
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Embedding Truncation (\texttt{max\_seq\_length = 256})}: The baseline chunks documents at \texttt{chunk\_size = 2000} characters, whereas \texttt{keepitreal/vietnamese-sbert} has a 256-token maximum sequence length. As a result, the tail of longer statutory chunks is silently truncated during FAISS indexing, losing key legal clauses from dense vector representations.
+  \item \textbf{Oversized / Noisy Context Fed to the LLM}: Concatenating 5 unranked 2,000-character chunks yields up to 10,000 characters of raw context per query, crowding the base \texttt{Qwen1.5-1.8B} prompt and burying relevant provisions inside surrounding statutory text.
+  \item \textbf{Full-Prompt Echo in Evaluation (\texttt{return\_full\_text = True})}: \texttt{Baseline.ipynb} (Cell 5) invokes \texttt{HuggingFacePipeline.from\_model\_id(...)} without \texttt{return\_full\_text = False}, so the evaluated output string contains the entire input prompt and all 5 retrieved passages. On the 30-question notebook run (\texttt{rag\_baseline\_metrics.csv}), this artificially inflates Token Overlap (0.7027) while diluting precision-sensitive metrics (BLEU 0.0968, ROUGE-L 0.0773). Our modular runner (\Cref{tab:exp001_metrics}) fixes this in \texttt{llm.py} by setting \texttt{return\_full\_text = False} so only the generated answer is scored.
+  \item \textbf{Missing Repetition Penalty \& Base-Model Decoding Drift}: \texttt{Baseline.ipynb} uses the base \texttt{Qwen/Qwen1.5-1.8B} model without a repetition penalty or instruction tuning. Because the model is only trained to continue raw text rather than follow Q\&A instructions, it frequently gets stuck repeating the same phrase or drifts into fake chat turns and foreign languages. For example, on \texttt{idx=1} it loops verbatim (\textit{``- Các ngành công nghiệp liên quan / - Các ngành công nghiệp liên quan...''}), and on \texttt{idx=43} it breaks out of Vietnamese into fake chat roles, Chinese, Finnish, and Hindi (\Cref{fig:baseline_idx43_drift}).
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{graphics/baseline_idx43_drift.png}
+\caption{Verbatim baseline generation on \texttt{idx=43} showing chat-role leakage and multilingual drift (Vietnamese $\rightarrow$ English $\rightarrow$ Chinese $\rightarrow$ Finnish $\rightarrow$ Hindi).}
+\label{fig:baseline_idx43_drift}
+\end{figure}

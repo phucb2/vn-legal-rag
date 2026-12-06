@@ -32,7 +32,36 @@ The RES evaluation dataset contains 2,745 unique Q\&A pairs with complete questi
   \item \textbf{Locked Stratified Subset}: Taking the first 100 rows sequentially yields only 21 unique legal document references, introducing strong topic bias. Instead, we locked a stratified random sample of 100 Q\&A pairs spanning 55 unique legal document references as our reproducible benchmark.
 \end{itemize}
 
-\Cref{fig:eda_qa_diversity} and \Cref{fig:eda_corpus_mismatch} highlight the question intent diversity, VBPL reference overlap, issuance-year recency, and issuing-authority mismatch between the corpus and RES dataset.
+\Cref{fig:eda_qa_diversity} and \Cref{fig:eda_corpus_mismatch} highlight the question intent diversity, VBPL reference overlap, issuance-year recency, and issuing-authority mismatch between the corpus and RES dataset, while \Cref{tab:res_examples} shows representative Q\&A pairs illustrating compound queries, statutory citations, and unextracted VBPL metadata.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Representative Question--Answer Pairs from the RES Dataset (\texttt{data/res.csv})}
+\label{tab:res_examples}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.16\textwidth} >{\raggedright\arraybackslash}p{0.34\textwidth} Y@{}}
+\toprule
+\textbf{Extracted VBPL} & \textbf{Question (\textit{Câu hỏi})} & \textbf{Reference Answer (\textit{Trả lời}, excerpt)} \\
+\midrule
+\texttt{50/2024/TT-NHNN} (Compound / Multi-part) &
+\textit{Soft OTP là hình thức xác thực thế nào, gồm những loại nào và phần mềm Soft OTP cần tuân thủ những yêu cầu cụ thể gì theo quy định?} &
+\textit{Căn cứ tại điểm d khoản 3 Điều 11 Thông tư 50/2024/TT-NHNN quy định về Soft OTP là hình thức xác nhận thông qua mã OTP được tạo bởi phần mềm cài đặt trên thiết bị di động của khách hàng... Soft OTP có 02 loại: + Soft OTP loại cơ bản...} \\
+\midrule
+\texttt{50/2024/TT-NHNN} (Definition) &
+\textit{Khái niệm ``phần mềm ứng dụng Online Banking'' theo Thông tư 50/2024/TT-NHNN được hiểu như thế nào?} &
+\textit{Căn cứ theo khoản 3 Điều 2 Thông tư 50/2024/TT-NHNN quy định như sau: Điều 2. Giải thích từ ngữ và thuật ngữ... 1. Dịch vụ trực tuyến trong ngành Ngân hàng (gọi tắt là dịch vụ Online Banking)...} \\
+\midrule
+\textit{Không trích xuất được} (Unextracted Ref.) &
+\textit{Luật Phòng, chống rửa tiền 2022 liệt kê những dấu hiệu nghi ngờ nào liên quan đến hoạt động rửa tiền trong thị trường chứng khoán?} &
+\textit{Căn cứ theo Điều 31 Luật Phòng, chống rửa tiền 2022, có 08 dấu hiệu đáng ngờ trong lĩnh vực chứng khoán liên quan đến rửa tiền gồm: - Giao dịch mua, bán chứng khoán có dấu hiệu bất thường...} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\noindent\fbox{\parbox{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}{
+\textbf{Key Finding (Corpus Gap \& Legal Amendment Risk):} Although \texttt{50/2024/TT-NHNN} is one of the most frequently cited statutes in \texttt{data/res.csv} (see \Cref{fig:eda_qa_diversity} and \Cref{tab:res_examples}), it is \textbf{not present in \texttt{data/export\_1/}}. Moreover, \texttt{50/2024/TT-NHNN} is only \emph{partially} in force—\textit{``Thông tư 50/2024/TT-NHNN vẫn đang còn hiệu lực áp dụng, nhưng đã được sửa đổi, bổ sung một số điều bởi Thông tư 77/2025/TT-NHNN.''} This highlights both the corpus coverage gap and the need for temporal/amendment awareness in production legal RAG systems.
+}}
 
 \begin{figure}[H]
 \centering

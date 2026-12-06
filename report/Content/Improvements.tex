@@ -1,100 +1,90 @@
 \section{Pipeline Improvements and Experimental Results}
 
 \subsection{LLM and Prompt Engineering}
-To address the repetition loops and prompt leakage identified in the baseline, we introduced a repetition penalty (1.15), proper end-of-sequence stopping, and a structured Vietnamese legal instruction prompt. We first benchmarked two instruction-tuned models under the 4B parameter limit—\texttt{Qwen2.5-1.5B-Instruct} and \texttt{Qwen2.5-3B-Instruct}—on a 25-question subset of the locked benchmark for rapid iteration. \Cref{tab:exp002_003_comparison} compares both models against the baseline on the same 25 queries.
+To address the repetition loops and prompt leakage identified in the baseline, we introduced a repetition penalty (1.15), proper end-of-sequence stopping (\texttt{return\_full\_text=False}), and a structured Vietnamese legal instruction prompt (\texttt{instruct}) formatted in ChatML. Unlike the baseline prompt—which leaves the base completion model unconstrained—the \texttt{instruct} template assigns a Vietnamese legal-advisor role, instructs the model to cite statutory bases (\textit{Điều}, \textit{Khoản}, \textit{Số hiệu văn bản}) when present in the retrieved context, and forbids speculation beyond the provided passages:
+
+\begin{quote}
+\small
+\textbf{System:} \textit{Bạn là chuyên gia tư vấn pháp luật Việt Nam. Hãy đọc kỹ các trích đoạn văn bản quy phạm pháp luật dưới đây và trả lời câu hỏi của người dùng một cách chính xác, súc tích và nêu rõ căn cứ pháp lý (Điều, Khoản, Số hiệu văn bản) nếu có trong ngữ cảnh. Không suy đoán ngoài thông tin được cung cấp.}\\[4pt]
+\textbf{User:} \textit{Ngữ cảnh pháp lý:} \texttt{\{context\}} \quad \textit{Câu hỏi:} \texttt{\{question\}} \quad \textit{Trả lời:}
+\end{quote}
+
+In \texttt{src/assignment/llm.py}, we also implemented \texttt{structured} (enforcing \textit{``Căn cứ theo...''} openings and bulleted clauses) and \texttt{strict\_cite} (enforcing explicit abstention when citations are absent) prompt variants. We evaluated two instruction-tuned models under the 4B parameter limit~\cite{qwen25}—\texttt{Qwen2.5-1.5B-Instruct} (isolated under the exact same Dense \texttt{vietnamese-sbert} retriever as the baseline) and \texttt{Qwen2.5-3B-Instruct} (paired with \texttt{Qwen3-Embedding} and \texttt{chunk\_size=500} Hybrid RRF, $k=12$)—on the locked benchmark. \Cref{tab:exp002_003_comparison} compares both against the baseline.
 
 \begin{table}[H]
 \centering
 \small
-\caption{LLM and Prompt Optimization Results on the Quick Subset ($n = 25$; TODO: run full-dataset evaluation)}
+\caption{LLM and Prompt Optimization Results on the Locked Benchmark}
 \label{tab:exp002_003_comparison}
 \begin{tabularx}{\textwidth}{Y r r r r r}
 \toprule
-\textbf{Metric} & \textbf{Baseline} & \textbf{Qwen2.5-1.5B} & \textbf{Qwen2.5-3B} & \textbf{$\Delta$ (1.5B)} & \textbf{$\Delta$ (3B)} \\
+\textbf{Metric} & \textbf{Baseline} & \textbf{Qwen2.5-1.5B} & \textbf{Qwen2.5-3B*} & \textbf{$\Delta$ (1.5B)} & \textbf{$\Delta$ (3B*)} \\
 \midrule
-Cosine Similarity  & 0.5645 & \textbf{0.7390} & 0.7315 & +0.1746 & +0.1670 \\
-Jaccard Similarity & 0.1582 & \textbf{0.2509} & 0.2321 & +0.0927 & +0.0739 \\
-Token Overlap      & 0.2109 & \textbf{0.3025} & 0.2864 & +0.0916 & +0.0755 \\
-BLEU Score         & 0.1319 & \textbf{0.2297} & 0.1958 & +0.0978 & +0.0639 \\
-ROUGE-L            & 0.1723 & \textbf{0.2089} & 0.1904 & +0.0366 & +0.0181 \\
+Cosine Similarity  & 0.5894 & 0.7107 & \textbf{0.7640} & +0.1213 & +0.1746 \\
+Jaccard Similarity & 0.1643 & 0.2363 & \textbf{0.2487} & +0.0720 & +0.0844 \\
+Token Overlap      & 0.2103 & 0.2699 & \textbf{0.2860} & +0.0596 & +0.0757 \\
+BLEU Score         & 0.1404 & 0.1920 & \textbf{0.1971} & +0.0516 & +0.0567 \\
+ROUGE-L            & 0.1713 & 0.1973 & \textbf{0.2034} & +0.0260 & +0.0321 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textit{Note (TODO)}: \Cref{tab:exp002_003_comparison} reports rapid-iteration results on the 25-question subset; evaluating \texttt{Qwen2.5-3B-Instruct} and the full pipeline across the complete 2,745-pair RES dataset remains future work.
+\textit{*Note}: \texttt{Qwen2.5-1.5B} isolates the LLM and prompt upgrade under the exact same Dense \texttt{vietnamese-sbert} ($k=5$, \texttt{chunk\_size=2000}) retriever as the baseline. By contrast, \texttt{Qwen2.5-3B*} combines three changes (\texttt{Qwen2.5-3B-Instruct} + \texttt{Qwen3-Embedding} + \texttt{chunk\_size=500} Hybrid RRF, $k=12$), and its Cosine Similarity (0.7640) is scored with \texttt{Qwen3-Embedding} rather than \texttt{vietnamese-sbert}; it is therefore reported as a distinct system configuration rather than a single-variable ablation. For a controlled 1.5B vs.\ 3B comparison under identical retrieval and scoring, see \Cref{tab:final_n100_comparison} and \Cref{tab:incorpus_e2e_ablation}.
 
-Switching to \texttt{Qwen2.5-1.5B-Instruct} eliminated prompt leakage (0/25 vs. 7/25 in the baseline slice) and lifted Cosine Similarity by +0.1746 (+30.9\% relative). Meanwhile, \texttt{Qwen2.5-3B-Instruct} abstained more strictly on missed-retrieval queries (10/25 vs. 1/25), raising minimum Cosine Similarity from 0.5446 to 0.6046 at a slight cost to lexical overlap and inference speed.
+Switching to \texttt{Qwen2.5-1.5B-Instruct} eliminated prompt leakage (0/100 vs.\ 47/100 in the baseline) and lifted Dense-only Cosine Similarity by +0.1213 (+20.6\% relative) and Jaccard Similarity by +0.0720 (+43.8\% relative). Meanwhile, \texttt{Qwen2.5-3B-Instruct} abstained more strictly on missed-retrieval queries in earlier $n=25$ ablations (10/25 vs.\ 1/25), and when paired with \texttt{Qwen3-Embedding} + Hybrid RRF reached 0.2487 Jaccard and 0.2034 ROUGE-L.
 
 \subsection{Hybrid Retrieval, Structure-Aware Chunking, and Reranking}
 To improve retrieval grounding beyond dense-only search, we implemented three retrieval and indexing enhancements:
 \begin{itemize}[leftmargin=*]
-  \item \textbf{Full-Corpus Hybrid RRF}: Removed the 1,000-document cap on BM25 and indexed all 176,504 corpus passages with BM25 alongside the FAISS dense index, fusing rankings via Reciprocal Rank Fusion (RRF).
-  \item \textbf{Legal Structure-Aware Chunking}: Added a statutory splitter that segments documents along Vietnamese chapter (\textit{Chương}) and article (\textit{Điều}) boundaries before subdividing oversized articles.
-  \item \textbf{Cross-Encoder Reranking}: Added a multilingual cross-encoder reranker (\texttt{mmarco-mMiniLMv2-L12-H384-v1}) that deduplicates top-20 hybrid candidates and selects the top-5 passages.
+  \item \textbf{Full-Corpus Hybrid RRF}: Removed the 1,000-document cap on BM25~\cite{robertson2009bm25} and indexed all 176,504 corpus passages (\texttt{chunk\_size=2000}, \texttt{chunk\_overlap=50}) with BM25 alongside the FAISS~\cite{johnson2019faiss} \texttt{vietnamese-sbert}~\cite{vietnamese_sbert} dense index, fusing rankings via Reciprocal Rank Fusion (RRF)~\cite{cormack2009rrf}.
+  \item \textbf{Multi-Backend Neural Reranking}: Added a second-stage \texttt{RerankingRetriever} that fetches top-20 hybrid candidates, deduplicates by content prefix, and rescores query--passage pairs in \texttt{float16} using \texttt{BAAI/bge-reranker-v2-m3}~\cite{chen2024bgem3} to select the final $k=5$ passages. The module also supports \texttt{mmarco-mMiniLMv2-L12-H384-v1}, \texttt{AITeamVN/Vietnamese\_Reranker}, \texttt{Qwen/Qwen3-Reranker-0.6B}, and optional \texttt{--min-score} filtering for extensibility.
+  \item \textbf{Legal Structure-Aware Chunking}: Implemented \texttt{chunk\_legal\_documents} (\texttt{--chunk-strategy legal}) to segment documents along Vietnamese chapter (\textit{Chương}) and article (\textit{Điều}) boundaries before subdividing oversized articles, alongside smaller fixed windows (\texttt{chunk\_size=500}, tested in the \texttt{Qwen3-Embedding} configuration above). All controlled comparisons in \Cref{tab:final_n100_comparison,tab:incorpus_e2e_ablation,tab:incorpus_retrieval_ablation} hold \texttt{chunk\_size=2000}, \texttt{chunk\_overlap=50}, and \texttt{vietnamese-sbert} constant to isolate retrieval and reranking gains cleanly.
 \end{itemize}
 
-On the 25-question subset (\Cref{tab:retrieval_ablation}), full-corpus Hybrid RRF achieved the highest Cosine Similarity (0.7487, +0.0097 over dense-only), while adding cross-encoder reranking achieved the highest Jaccard Similarity (0.2573) and BLEU (0.2184) at slightly lower Cosine Similarity (0.7249).
+\subsection{Hybrid Retrieval and BGE-M3 Reranking Evaluation}
+To evaluate the impact of second-stage neural reranking on top of full-corpus Hybrid RRF, we tested \textbf{Hybrid RRF} alone against \textbf{Hybrid RRF + \texttt{BAAI/bge-reranker-v2-m3}} (\texttt{fetch\_k=20}, \texttt{fp16} on Tesla T4) on the locked benchmark, holding the generator (\texttt{Qwen2.5-1.5B-Instruct}), \texttt{instruct} prompt, and repetition penalty (1.15) fixed. \Cref{tab:final_n100_comparison} shows that \texttt{bge-reranker-v2-m3} improves every metric over Hybrid RRF alone (and achieves +0.1367 Cosine and +0.0615 BLEU over the baseline).
 
 \begin{table}[H]
 \centering
-\small
-\caption{Retrieval and Reranking Ablation on the Quick Subset ($n = 25$, Qwen2.5-1.5B-Instruct)}
-\label{tab:retrieval_ablation}
-\begin{tabularx}{\textwidth}{Y r r r}
-\toprule
-\textbf{Metric} & \textbf{Dense Only} & \textbf{Hybrid RRF} & \textbf{Hybrid + Rerank} \\
-\midrule
-Cosine Similarity  & 0.7390 & \textbf{0.7487} & 0.7249 \\
-Jaccard Similarity & 0.2509 & 0.2452 & \textbf{0.2573} \\
-Token Overlap      & \textbf{0.3025} & 0.2934 & 0.2982 \\
-BLEU Score         & \textbf{0.2297} & 0.2100 & 0.2184 \\
-ROUGE-L            & \textbf{0.2089} & 0.2037 & 0.1983 \\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-\subsection{Final Full-Benchmark Evaluation ($n = 100$)}
-We evaluated our selected configuration—full-corpus Hybrid RRF paired with \texttt{Qwen2.5-1.5B-Instruct}, structured instruction prompting, and repetition penalty 1.15—across all 100 questions of the locked evaluation subset. \Cref{tab:final_n100_comparison} shows consistent, substantial gains across every required metric.
-
-\begin{table}[H]
-\centering
-\small
-\caption{Final Comparison on the Locked Evaluation Subset ($n = 100$)}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Hybrid RRF vs. Hybrid + \texttt{BAAI/bge-reranker-v2-m3} on the Locked Benchmark}
 \label{tab:final_n100_comparison}
-\begin{tabularx}{\textwidth}{Y r r r r}
+\begin{tabularx}{\textwidth}{@{}l r r r r@{}}
 \toprule
-\textbf{Metric} & \textbf{Baseline ($n=100$)} & \textbf{Improved ($n=100$)} & \textbf{Absolute $\Delta$} & \textbf{Relative Gain} \\
+\textbf{Metric} & \textbf{Baseline} & \textbf{Hybrid (1.5B)} & \textbf{Hybrid+BGE (1.5B)} & \textbf{Hybrid+BGE (3B)} \\
 \midrule
-Cosine Similarity  & 0.5894 & \textbf{0.7187} & +0.1292 & +21.9\% \\
-Jaccard Similarity & 0.1643 & \textbf{0.2411} & +0.0769 & +46.8\% \\
-Token Overlap      & 0.2103 & \textbf{0.2691} & +0.0588 & +28.0\% \\
-BLEU Score         & 0.1404 & \textbf{0.1877} & +0.0474 & +33.8\% \\
-ROUGE-L            & 0.1713 & \textbf{0.1980} & +0.0267 & +15.6\% \\
+Cosine Similarity  & 0.5894 & 0.7187 & \textbf{0.7261} & 0.7182 \\
+Jaccard Similarity & 0.1643 & 0.2411 & \textbf{0.2486} & 0.2399 \\
+Token Overlap      & 0.2103 & 0.2691 & \textbf{0.2861} & 0.2798 \\
+BLEU Score         & 0.1404 & 0.1877 & 0.2019 & \textbf{0.2029} \\
+ROUGE-L            & 0.1713 & 0.1980 & \textbf{0.2056} & 0.1971 \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-Qualitatively, prompt leakage dropped from 47/100 to 0/100, degenerate repetition loops were eliminated, and the minimum Cosine Similarity floor rose from 0.1584 to 0.4138. Qualitative demonstrations across representative queries confirmed well-structured Vietnamese legal responses.
+Qualitatively, prompt leakage dropped from 47/100 to 0/100, degenerate repetition loops were eliminated, and the minimum Cosine Similarity floor rose from 0.1584 to 0.4138. Comparing generators on the full Hybrid + BGE-M3 pipeline, \texttt{Qwen2.5-1.5B-Instruct} achieves the highest overall Cosine (0.7261), Jaccard (0.2486), and ROUGE-L (0.2056), while \texttt{Qwen2.5-3B-Instruct} achieves the highest BLEU (0.2029) due to stricter abstention on out-of-corpus queries.
 
-\subsection{Controlled In-Corpus RAG Ablation ($n = 51$)}
-Because 95\% of the locked 100-question subset lacks matching source files in \texttt{data/export\_1/}, we also isolated the retrieval contribution on all 51 RES pairs whose cited VBPL documents are present in the corpus (\texttt{data/eval\_in\_corpus\_51.csv}). Holding the generator (\texttt{Qwen2.5-1.5B-Instruct}), \texttt{instruct} prompt, repetition penalty (1.15), and $k = 5$ constant, \Cref{tab:incorpus_e2e_ablation} compares Naive Dense Search against Hybrid RRF Search end-to-end, while \Cref{tab:incorpus_retrieval_ablation} reports document-level \texttt{Hit@$k$} and \texttt{MRR@10} for Dense, BM25, and Hybrid RRF.
+\subsection{Controlled In-Corpus RAG Ablation}
+Because 95\% of the locked benchmark lacks matching source files in \texttt{data/export\_1/}, we also isolated the retrieval and reranking contribution on the in-corpus benchmark. Holding the generator (\texttt{Qwen2.5-1.5B-Instruct}), \texttt{instruct} prompt, repetition penalty (1.15), and $k = 5$ constant, \Cref{tab:incorpus_e2e_ablation} compares Naive Dense Search, Hybrid RRF, and Hybrid RRF + \texttt{BAAI/bge-reranker-v2-m3} end-to-end, while \Cref{tab:incorpus_retrieval_ablation} reports document-level \texttt{Hit@$k$} and \texttt{MRR@10} for Dense, BM25, and Hybrid RRF.
 
 \begin{table}[H]
 \centering
-\small
-\caption{Controlled End-to-End RAG Ablation on In-Corpus Pairs ($n = 51$, Qwen2.5-1.5B-Instruct)}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Controlled End-to-End RAG Ablation on the In-Corpus Benchmark}
 \label{tab:incorpus_e2e_ablation}
-\begin{tabularx}{\textwidth}{Y r r r}
+\begin{tabularx}{\textwidth}{@{}l r r r r@{}}
 \toprule
-\textbf{Metric} & \textbf{Dense (Naive)} & \textbf{Hybrid RRF} & \textbf{Absolute $\Delta$} \\
+\textbf{Metric} & \textbf{Dense (1.5B)} & \textbf{Hybrid (1.5B)} & \textbf{Hybrid+BGE (1.5B)} & \textbf{Hybrid+BGE (3B)} \\
 \midrule
-Cosine Similarity  & 0.7415 & \textbf{0.7597} & +0.0182 \\
-Jaccard Similarity & 0.2515 & \textbf{0.2682} & +0.0167 \\
-Token Overlap      & 0.2582 & \textbf{0.2667} & +0.0085 \\
-BLEU Score         & 0.1658 & \textbf{0.1704} & +0.0046 \\
-ROUGE-L            & 0.2017 & \textbf{0.2225} & +0.0208 \\
+Cosine Similarity  & 0.7415 & 0.7597 & \textbf{0.7722} & 0.7665 \\
+Jaccard Similarity & 0.2515 & 0.2682 & \textbf{0.2960} & 0.2951 \\
+Token Overlap      & 0.2582 & 0.2667 & \textbf{0.2866} & 0.2814 \\
+BLEU Score         & 0.1658 & 0.1704 & 0.1818 & \textbf{0.1834} \\
+ROUGE-L            & 0.2017 & 0.2225 & \textbf{0.2477} & 0.2305 \\
 \midrule
-Target VBPL Hit@5  & 15.7\% (8/51) & \textbf{58.8\% (30/51)} & +43.1 pp \\
+Target VBPL Hit@5  & 15.7\% (8/51) & 58.8\% (30/51) & \textbf{76.5\% (39/51)} & \textbf{76.5\% (39/51)} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -102,7 +92,7 @@ Target VBPL Hit@5  & 15.7\% (8/51) & \textbf{58.8\% (30/51)} & +43.1 pp \\
 \begin{table}[H]
 \centering
 \small
-\caption{Document-Level Retrieval-Only Ablation on In-Corpus Pairs ($n = 51$)}
+\caption{Document-Level Retrieval-Only Ablation on the In-Corpus Benchmark}
 \label{tab:incorpus_retrieval_ablation}
 \begin{tabularx}{\textwidth}{Y r r r r r}
 \toprule
@@ -115,4 +105,4 @@ Hybrid RRF (50/50) & 7.8\%  & 35.3\% & 54.9\% & 70.6\% & 0.2579 \\
 \end{tabularx}
 \end{table}
 
-Hybrid RRF outperforms Naive Dense Search on all five end-to-end metrics (+0.0182 Cosine, +0.0208 ROUGE-L) and lifts \texttt{Hit@5} from 15.7\% to 58.8\% ($k=5$ end-to-end). Notably, BM25 alone reaches 68.6\% \texttt{Hit@5} (0.5396 \texttt{MRR@10}) because 58.8\% of these queries contain exact years (e.g., 2024/2025) or rare institutional terms (\textit{Ngân hàng Nhà nước}, \textit{kiểm soát viên}) that \texttt{vietnamese-sbert} blurs across provincial documents, whereas equal-weight RRF is pulled down at \texttt{Hit@1} by Dense's 5.9\% top-1 accuracy. We also note that 41 of the 51 in-corpus pairs originate from two documents (\texttt{6150/TB-BLĐTBXH} and \texttt{14/2022/TT-NHNN}), so this ablation should be interpreted alongside the broader $n = 100$ benchmark.
+Hybrid RRF outperforms Naive Dense Search on all five end-to-end metrics (+0.0182 Cosine, +0.0208 ROUGE-L) and lifts \texttt{Hit@5} from 15.7\% (8/51) to 58.8\% (30/51). Adding \texttt{BAAI/bge-reranker-v2-m3} on top of Hybrid RRF further boosts \texttt{Target VBPL Hit@5} to \textbf{76.5\% (39/51)}—nearly $5\times$ the dense baseline—while raising Cosine Similarity to 0.7722 and ROUGE-L to 0.2477. Notably, BM25 alone reaches 68.6\% \texttt{Hit@5} (0.5396 \texttt{MRR@10}) because 58.8\% of these queries contain exact years (e.g., 2024/2025) or rare institutional terms (\textit{Ngân hàng Nhà nước}, \textit{kiểm soát viên}) that \texttt{vietnamese-sbert} blurs across provincial documents, whereas equal-weight RRF is pulled down at \texttt{Hit@1} by Dense's 5.9\% top-1 accuracy. We also note that 41 of the 51 in-corpus pairs originate from two documents (\texttt{6150/TB-BLĐTBXH} and \texttt{14/2022/TT-NHNN}), so this ablation should be interpreted alongside the broader locked benchmark.

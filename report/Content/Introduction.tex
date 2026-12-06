@@ -1,10 +1,10 @@
 \section{Introduction and System Overview}
 
 \subsection{Problem Statement and Objectives}
-Vietnamese legal question answering requires grounding responses in exact statutory provisions (such as specific articles, clauses, and legal document codes) rather than relying solely on parametric model memory, which is prone to hallucination. This project develops and evaluates a Retrieval-Augmented Generation (RAG) chatbot over a Vietnamese legal document corpus and the RES legal Q\&A benchmark under two core assignment requirements:
+Vietnamese legal question answering requires grounding responses in exact statutory provisions (such as specific articles, clauses, and legal document codes) rather than relying solely on parametric model memory, which is prone to hallucination. This project develops and evaluates a Retrieval-Augmented Generation (RAG)~\cite{lewis2020rag} chatbot over a Vietnamese legal document corpus and the RES legal Q\&A benchmark under two core assignment requirements:
 \begin{enumerate}[leftmargin=*]
   \item \textbf{Model Size Constraint}: The generator language model must contain fewer than 4 billion parameters, enabling local execution on consumer hardware.
-  \item \textbf{Evaluation Rigor}: Quantitative evaluation must cover at least 100 Q\&A pairs from the RES dataset and demonstrate measurable improvements over the baseline across Cosine Similarity, Jaccard Similarity, Token Overlap, BLEU, and ROUGE-L.
+  \item \textbf{Evaluation Rigor}: Quantitative evaluation must cover at least 100 Q\&A pairs from the RES dataset and demonstrate measurable improvements over the baseline across Cosine Similarity, Jaccard Similarity, Token Overlap, BLEU~\cite{papineni2002bleu}, and ROUGE-L~\cite{lin2004rouge}.
 \end{enumerate}
 
 \subsection{Pipeline Architecture}
@@ -12,7 +12,7 @@ The system is organized into a modular pipeline covering document ingestion, ind
 \begin{itemize}[leftmargin=*]
   \item \textbf{Document Ingestion and Chunking}: Legal text files are loaded, normalized, and segmented into overlapping passages.
   \item \textbf{Embedding and Indexing}: Passages are embedded with a Vietnamese sentence-transformer model (\texttt{vietnamese-sbert}) and stored in a FAISS vector index for dense similarity search.
-  \item \textbf{Retrieval}: The architecture supports dense vector retrieval, sparse lexical retrieval (BM25), and hybrid retrieval via Reciprocal Rank Fusion (RRF).
+  \item \textbf{Retrieval and Reranking}: The architecture supports dense vector retrieval, sparse lexical retrieval (BM25), hybrid retrieval via Reciprocal Rank Fusion (RRF), and a second-stage neural reranker supporting both Cross-Encoder (\texttt{BAAI/bge-reranker-v2-m3}, \texttt{mmarco-mMiniLMv2}) and CausalLM (\texttt{Qwen3-Reranker}) backends.
   \item \textbf{Generation}: Retrieved passages are assembled into a context prompt and passed to a local causal language model (either a base completion model or an instruction-tuned model).
   \item \textbf{Evaluation}: Predictions are scored automatically against reference answers using semantic similarity and lexical overlap metrics.
 \end{itemize}

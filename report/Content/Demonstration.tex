@@ -1,0 +1,58 @@
+\section{System Demonstration and Qualitative Examples}
+
+\subsection{Interactive Colab and Local Demo}
+To make the RAG system easy to inspect and run interactively without major setup errors, we provide a self-contained demonstration notebook (\texttt{Colab\_Demo.ipynb}) alongside a local Q\&A review browser (\texttt{scripts/browse\_qa.py}):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Google Colab Demo (\href{https://drive.google.com/file/d/1OTaji9D8AdKSMal4GulOiAe2a-mIgFq_/view?usp=sharing}{\texttt{Colab\_Demo.ipynb}})}: Runs on a free Tesla T4 GPU. It downloads the pre-built FAISS index and corpus, initializes the full \textbf{Hybrid RRF + \texttt{BAAI/bge-reranker-v2-m3} + \texttt{Qwen2.5-1.5B-Instruct}} pipeline, executes a batch of sample Vietnamese legal questions via \texttt{ask\_legal\_rag()}, and launches an interactive \texttt{Panel} chat interface displaying retrieved source filenames, latency, and grounded answers.
+  \item \textbf{Local Evaluation Browser (\texttt{scripts/browse\_qa.py})}: Serves a local web UI (port 8770) to inspect reference VBPL documents, retrieved passages, and side-by-side predictions across experiment CSVs.
+\end{itemize}
+
+\subsection{Qualitative Comparison and True/Fail Analysis}
+\Cref{tab:demo_examples} presents full Vietnamese examples comparing the baseline (\texttt{Dense + Qwen1.5-1.8B}) against our improved pipeline (\texttt{Hybrid RRF + BAAI/bge-reranker-v2-m3 + Qwen2.5-1.5B-Instruct}). Following the evaluation pattern, we show \textbf{accurate (True)} predictions first—demonstrating grounded statutory retrieval and structured Vietnamese generation—followed by representative \textbf{error (Fail)} cases to diagnose remaining limitations.
+
+{\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.19\textwidth} >{\raggedright\arraybackslash}p{0.24\textwidth} >{\raggedright\arraybackslash}p{0.33\textwidth} >{\raggedright\arraybackslash}p{0.19\textwidth}@{}}
+\caption{Qualitative Comparison in Vietnamese: Baseline vs.\ Improved Hybrid + BGE-M3 Pipeline}
+\label{tab:demo_examples} \\
+\toprule
+\textbf{Query (Vietnamese)} & \textbf{Baseline (\texttt{Qwen1.5-1.8B})} & \textbf{Improved (\texttt{Hybrid+BGE, 1.5B})} & \textbf{True / Fail Analysis} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Query (Vietnamese)} & \textbf{Baseline (\texttt{Qwen1.5-1.8B})} & \textbf{Improved (\texttt{Hybrid+BGE, 1.5B})} & \textbf{True / Fail Analysis} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\textbf{In-Corpus (\texttt{idx=47}):} Các nguyên tắc khi xếp lương cho công chức thuộc các ngạch chuyên ngành Ngân hàng được quy định ra sao theo Thông tư 14/2022/TT-NHNN? &
+\textit{``Các nguyên tắc khi xếp hạng cho công chức thuộc các ngạch chuyên ngành Ngân hàng được quy định ra sao theo Thông tư 14/2022/TT-NHNN.''} \newline (Cos: 0.7638, ROUGE-L: 0.1562) &
+\textit{``Theo Thông tư 14/2022/TT-NHNN, nguyên tắc xếp lương cho công chức thuộc các ngạch chuyên ngành Ngân hàng được quy định như sau: 1. Việc bổ nhiệm và xếp lương vào các ngạch công chức chuyên ngành Ngân hàng quy định tại Thông tư này phải căn cứ vào vị trí việc làm, chức trách, nhiệm vụ và nghiệp vụ chuyên môn đảm nhận của công chức. 2. Khi chuyển xếp từ ngạch công chức hiện giữ sang ngạch công chức chuyên ngành Ngân hàng theo quy định tại Thông tư này không được kết hợp nâng bậc lương hoặc nâng ngạch công chức...''} \newline (Cos: \textbf{0.9333}, ROUGE-L: \textbf{0.6071}) &
+\textbf{Base: Fail} (echoes question with typo \textit{xếp hạng}). \newline \textbf{Imp: True} (retrieves Điều 9 of Thông tư 14/2022/TT-NHNN and lists exact statutory principles). \\
+\midrule
+
+\textbf{In-Corpus (\texttt{idx=31}):} Những chức danh và mã số ngạch nào được quy định cho công chức thuộc chuyên ngành Ngân hàng? &
+\textit{``- Ngạch công ty ngân hàng (ID: 501384) - Ngạch công ty ngân hàng (ID: 422113) - Ngạch công ty ngân hàng (ID: 406654)...''} \newline (Cos: 0.6094, ROUGE-L: 0.1992) &
+\textit{``Theo văn bản quy định, những chức danh và mã số ngạch được quy định cho công chức thuộc chuyên ngành Ngân hàng như sau: 1. Kiểm soát viên cao cấp ngân hàng (Mã số: 07.044) 2. Kiểm soát viên chính ngân hàng (Mã số: 07.045) 3. Kiểm soát viên ngân hàng (Mã số: 07.046) 4. Thủ kho, thủ quỹ ngân hàng (Mã số: 07.048) 5. Nhân viên Tiền tệ - Kho quỹ (Mã số: 07.048)''} \newline (Cos: \textbf{0.9009}, ROUGE-L: \textbf{0.5907}) &
+\textbf{Base: Fail} (hallucinates fake IDs). \newline \textbf{Imp: True} (all 5 official titles and 4/5 codes match Điều 2; minor code slip \texttt{07.048} vs.\ \texttt{07.047} on item 5). \\
+\midrule
+
+\textbf{Locked (\texttt{idx=31}):} Theo quy định hiện hành, những loại hình dịch vụ nào được xếp vào nhóm dịch vụ thanh toán thực hiện không thông qua tài khoản của khách hàng? &
+\textit{``Chúng ta sẽ phân tích các loại hình dịch vụ này, và chúng ta sẽ tìm hiểu thêm về các hình thức dịch vụ này trong phần 4 của bài viết này...''} \newline (Cos: 0.2719) &
+\textit{``Theo quy định hiện hành, những loại hình dịch vụ thanh toán không thông qua tài khoản của khách hàng bao gồm: 1. Dịch vụ thanh toán quốc tế khi được Ngân hàng Nhà nước cho phép. 2. Dịch vụ thu hộ và chi hộ. 3. Dịch vụ thu và phát tiền mặt cho khách hàng...''} \newline (Cos: \textbf{0.8186}) &
+\textbf{Base: Fail} (off-topic blog-style repetition loop). \newline \textbf{Imp: True} (fluent, structured Vietnamese enumeration matching payment-service rules). \\
+\midrule
+
+\textbf{Locked (\texttt{idx=36}):} Trong những hoàn cảnh nào theo quy định tại Nghị định 52/2024/NĐ-CP thì một tài khoản thanh toán có thể bị khóa (phong tỏa)? &
+\textit{``Trong những hoàn cảnh nào theo quy định tại Nghị định 52/2024/NĐ-CP thì một tài khoản thanh toán có thể bị khóa (phong tỏa)? Câu hỏi:...''} \newline (Cos: 0.6180, ROUGE-L: 0.2259) &
+\textit{``Theo quy định tại Nghị định 52/2024/NĐ-CP: "Chủ tịch Ủy ban nhân dân tỉnh, thành phố trực thuộc trung ương, Chủ tịch UBND các huyện... Giám đốc Sở Tài chính..."''} \newline (Cos: 0.4127, ROUGE-L: 0.0763) &
+\textbf{Base: Fail} (echoes query). \newline \textbf{Imp: Fail} (Nghị định 52/2024/NĐ-CP is missing from corpus; model quotes an unrelated provincial UBND passage instead of abstaining). \\
+\midrule
+
+\textbf{Locked (\texttt{idx=73}):} Theo các quy định hiện hành, có cho phép bắn pháo hoa trong dịp Quốc khánh 2/9/2024 không, và nếu có thì ở đâu, loại nào và trong thời lượng bao lâu? &
+\textit{``Các quy định hiện hành cho phép bắn pháo hoa trong dịp Quốc khánh 2/9/2024 không, nhưng không có quy định cho phép ở đâu, loại nào...''} \newline (Cos: 0.4794, ROUGE-L: 0.1238) &
+\textit{``Theo quy định hiện hành: 1. Thông tư 125/2021/TT-BCA Quy chuẩn kỹ thuật quốc gia về an toàn trong sản xuất, kinh doanh, bảo quản, sử dụng và tiêu hủy pháo hoa... 2. Danh mục pháo hoa...''} \newline (Cos: 0.4947, ROUGE-L: 0.1130) &
+\textbf{Base: Fail} (contradictory loop). \newline \textbf{Imp: Fail} (Nghị định 137/2020/NĐ-CP is missing from corpus; retriever surfaces fireworks-safety standards instead, and model lists titles without answering). \\
+\end{longtable}
+}

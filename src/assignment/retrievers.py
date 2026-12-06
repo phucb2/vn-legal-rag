@@ -1,7 +1,10 @@
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Tuple
+import torch
 from rank_bm25 import BM25Okapi
 from langchain_core.documents import Document
 from langchain_community.vectorstores import FAISS
+
+from .config import DEFAULT_RERANKER_BATCH_SIZE, DEFAULT_RERANKER_MAX_LENGTH, get_device
 
 class DenseRetriever:
     """Standard vector similarity search via FAISS."""
@@ -65,10 +68,130 @@ class HybridRetriever:
         return [doc_map[key] for key in ranked_keys[:top_k]]
 
 
+class _CrossEncoderScorer:
+    """Pairwise relevance scorer backed by sentence_transformers.CrossEncoder."""
+
+    def __init__(
+        self,
+        model_name: str,
+        device: str,
+        batch_size: int = DEFAULT_RERANKER_BATCH_SIZE,
+        max_length: Optional[int] = None,
+        trust_remote_code: bool = True,
+    ):
+        from sentence_transformers import CrossEncoder
+
+        self.batch_size = batch_size
+        model_kwargs = {"torch_dtype": torch.float16} if device in ("cuda", "mps") else {}
+        self.model = CrossEncoder(
+            model_name,
+            device=device,
+            max_length=max_length,
+            trust_remote_code=trust_remote_code,
+            model_kwargs=model_kwargs,
+        )
+
+    def score(self, pairs: List[Tuple[str, str]]) -> List[float]:
+        scores = self.model.predict(
+            pairs,
+            batch_size=self.batch_size,
+            show_progress_bar=False,
+        )
+        return [float(s) for s in scores]
+
+
+class _Qwen3RerankerScorer:
+    """CausalLM yes/no logit reranker for Qwen3-Reranker models."""
+
+    DEFAULT_INSTRUCTION = (
+        "Given a legal query, retrieve relevant Vietnamese legal passages that answer the query"
+    )
+    SYSTEM_PROMPT = (
+        'Judge whether the Document meets the requirements based on the Query and the '
+        'Instruct provided. Note that the answer can only be "yes" or "no".'
+    )
+
+    def __init__(
+        self,
+        model_name: str,
+        device: str,
+        batch_size: int = DEFAULT_RERANKER_BATCH_SIZE,
+        max_length: Optional[int] = None,
+        trust_remote_code: bool = True,
+        instruction: Optional[str] = None,
+    ):
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        self.device = device
+        self.batch_size = batch_size
+        self.max_length = max_length or DEFAULT_RERANKER_MAX_LENGTH
+        self.instruction = instruction or self.DEFAULT_INSTRUCTION
+
+        dtype = torch.float16 if device in ("cuda", "mps") else torch.float32
+        self.tokenizer = AutoTokenizer.from_pretrained(
+            model_name,
+            padding_side="left",
+            trust_remote_code=trust_remote_code,
+        )
+        if self.tokenizer.pad_token is None:
+            self.tokenizer.pad_token = self.tokenizer.eos_token
+
+        self.model = AutoModelForCausalLM.from_pretrained(
+            model_name,
+            torch_dtype=dtype,
+            trust_remote_code=trust_remote_code,
+        ).eval()
+        if device in ("cuda", "mps"):
+            self.model = self.model.to(device)
+
+        self.token_false_id = self.tokenizer.convert_tokens_to_ids("no")
+        self.token_true_id = self.tokenizer.convert_tokens_to_ids("yes")
+        self.prefix = f"<|im_start|>system\n{self.SYSTEM_PROMPT}<|im_end|>\n<|im_start|>user\n"
+        self.suffix = "<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n"
+
+    def _format_pair(self, query: str, doc: str) -> str:
+        return (
+            f"{self.prefix}"
+            f"<Instruct>: {self.instruction}\n"
+            f"<Query>: {query}\n"
+            f"<Document>: {doc}"
+            f"{self.suffix}"
+        )
+
+    def score(self, pairs: List[Tuple[str, str]]) -> List[float]:
+        prompts = [self._format_pair(q, d) for q, d in pairs]
+        all_scores: List[float] = []
+        with torch.inference_mode():
+            for i in range(0, len(prompts), self.batch_size):
+                batch_prompts = prompts[i : i + self.batch_size]
+                inputs = self.tokenizer(
+                    batch_prompts,
+                    padding=True,
+                    truncation=True,
+                    max_length=self.max_length,
+                    return_tensors="pt",
+                )
+                inputs = {k: v.to(self.device) for k, v in inputs.items()}
+                logits = self.model(**inputs).logits[:, -1, :]
+                yes_no = torch.stack(
+                    [logits[:, self.token_false_id], logits[:, self.token_true_id]],
+                    dim=1,
+                )
+                probs = torch.nn.functional.log_softmax(yes_no, dim=1)[:, 1].exp()
+                all_scores.extend(float(s) for s in probs.tolist())
+        return all_scores
+
+
+def _resolve_reranker_backend(model_name: str, backend: str) -> str:
+    if backend != "auto":
+        return backend
+    return "qwen3" if "qwen3-reranker" in model_name.lower() else "cross-encoder"
+
+
 class RerankingRetriever:
     """
     Wraps a base retriever (Dense, BM25, or Hybrid), deduplicates candidates,
-    and reranks them with a CrossEncoder model before optional score filtering.
+    and reranks them with a CrossEncoder or Qwen3-Reranker model before optional score filtering.
     """
     def __init__(
         self,
@@ -77,14 +200,43 @@ class RerankingRetriever:
         k: int = 5,
         fetch_k: int = 20,
         min_score: Optional[float] = None,
-        device: Optional[str] = None
+        device: Optional[str] = None,
+        batch_size: int = DEFAULT_RERANKER_BATCH_SIZE,
+        max_length: Optional[int] = None,
+        backend: str = "auto",
+        trust_remote_code: bool = True,
+        instruction: Optional[str] = None,
+        scorer: Optional[Any] = None,
     ):
-        from sentence_transformers import CrossEncoder
         self.base_retriever = base_retriever
         self.k = k
         self.fetch_k = fetch_k
         self.min_score = min_score
-        self.cross_encoder = CrossEncoder(model_name, device=device)
+        resolved_device = device or get_device()
+
+        if scorer is not None:
+            self.scorer = scorer
+        else:
+            resolved_backend = _resolve_reranker_backend(model_name, backend)
+            if resolved_backend == "qwen3":
+                self.scorer = _Qwen3RerankerScorer(
+                    model_name=model_name,
+                    device=resolved_device,
+                    batch_size=batch_size,
+                    max_length=max_length,
+                    trust_remote_code=trust_remote_code,
+                    instruction=instruction,
+                )
+            elif resolved_backend == "cross-encoder":
+                self.scorer = _CrossEncoderScorer(
+                    model_name=model_name,
+                    device=resolved_device,
+                    batch_size=batch_size,
+                    max_length=max_length,
+                    trust_remote_code=trust_remote_code,
+                )
+            else:
+                raise ValueError(f"Unsupported reranker backend: {resolved_backend}")
 
     def retrieve(self, query: str, k: Optional[int] = None) -> List[Document]:
         top_k = k if k is not None else self.k
@@ -103,7 +255,7 @@ class RerankingRetriever:
             return []
 
         pairs = [(query, doc.page_content) for doc in unique_docs]
-        scores = self.cross_encoder.predict(pairs)
+        scores = self.scorer.score(pairs)
         scored = sorted(zip(scores, unique_docs), key=lambda x: float(x[0]), reverse=True)
 
         if self.min_score is not None:
